@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息化项目管理系统 · 交互原型</title>
+<style>
+  :root{
+    --primary:#2563eb; --primary-d:#1e40af; --navy:#0f172a; --navy2:#1e293b;
+    --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --txt:#1e293b; --sub:#64748b;
+    --green:#16a34a; --green-bg:#dcfce7; --amber:#d97706; --amber-bg:#fef3c7;
+    --red:#dc2626; --red-bg:#fee2e2; --blue-bg:#dbeafe; --purple:#7c3aed;
+    --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5}
+  .app{display:flex;min-height:100vh}
+
+  /* 侧边栏 */
+  .side{width:212px;background:var(--navy);color:#cbd5e1;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .logo{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo b{color:#fff;font-size:15px;display:block;letter-spacing:.3px}
+  .logo span{font-size:11px;color:#64748b}
+  .nav{flex:1;overflow-y:auto;padding:10px 0}
+  .nav-g{font-size:11px;color:#475569;padding:14px 18px 6px;letter-spacing:1px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:#cbd5e1;cursor:pointer;font-size:13px;border-left:3px solid transparent;user-select:none}
+  .nav a:hover{background:rgba(255,255,255,.05);color:#fff}
+  .nav a.on{background:rgba(37,99,235,.18);color:#fff;border-left-color:#3b82f6}
+  .nav a .ic{width:16px;text-align:center;opacity:.85}
+  .side-ft{padding:12px 18px;font-size:11px;color:#475569;border-top:1px solid rgba(255,255,255,.08)}
+
+  /* 主区 */
+  .main{flex:1;min-width:0}
+  .top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:20}
+  .crumb{color:var(--sub);font-size:13px}
+  .crumb b{color:var(--txt)}
+  .crumb .sep{margin:0 7px;color:#cbd5e1}
+  .top-r{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .top-r .tag{font-size:12px;color:var(--sub)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:12px}
+  .content{padding:22px 24px 40px}
+  .page{display:none}
+  .page.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .phead{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .phead h1{font-size:20px;font-weight:600}
+  .phead .desc{color:var(--sub);font-size:13px}
+  .phead .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--txt);padding:7px 13px;border-radius:7px;cursor:pointer;font-size:13px;transition:.15s;font-family:inherit}
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn.pri:hover{background:var(--primary-d);color:#fff}
+  .btn.sm{padding:5px 10px;font-size:12px}
+
+  /* 指标卡 */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .lb{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .kpi .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .kpi .val{font-size:26px;font-weight:650;margin-top:8px;letter-spacing:-.5px}
+  .kpi .val small{font-size:13px;color:var(--sub);font-weight:400;margin-left:4px}
+  .kpi .ft{font-size:11px;color:var(--sub);margin-top:6px}
+  .kpi .up{color:var(--green)} .kpi .down{color:var(--red)}
+
+  .grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+  .card-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .card-h h3{font-size:14px;font-weight:600}
+  .card-h .more{margin-left:auto;font-size:12px;color:var(--primary);cursor:pointer}
+  .card-b{padding:16px}
+
+  /* 项目卡片 */
+  .projs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .proj{border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:.15s;background:#fff}
+  .proj:hover{border-color:var(--primary);box-shadow:0 3px 12px rgba(37,99,235,.12);transform:translateY(-1px)}
+  .proj .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+  .proj .cid{font-size:11px;color:var(--sub);font-weight:400}
+  .proj .amt{font-size:18px;font-weight:650;margin:10px 0 2px}
+  .proj .row{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:8px}
+  .bar{height:6px;background:#eef2f7;border-radius:4px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--primary);border-radius:4px}
+  .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+  .pill.g{background:var(--green-bg);color:var(--green)}
+  .pill.a{background:var(--amber-bg);color:var(--amber)}
+  .pill.r{background:var(--red-bg);color:var(--red)}
+  .pill.b{background:var(--blue-bg);color:var(--primary)}
+
+  /* 预警列表 */
+  .alerts{list-style:none}
+  .alerts li{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+  .alerts li:last-child{border:none}
+  .alerts .lv{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+  .alerts .tx{font-size:12px;line-height:1.5}
+  .alerts .tx b{font-weight:600}
+  .alerts .meta{font-size:11px;color:var(--sub);margin-top:2px}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{background:#f8fafc;color:var(--sub);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:hover td{background:#fafcff}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl-wrap{overflow-x:auto}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .filters select,.filters input{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--txt)}
+  .filters label{font-size:12px;color:var(--sub)}
+
+  /* 看板 */
+  .views{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .views span{padding:8px 14px;font-size:13px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+  .views span.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:500}
+  .views span.plus{color:var(--sub);font-size:16px;padding:5px 12px}
+  .grp-row td{background:#f1f5f9!important;font-weight:600;color:var(--txt);padding:9px 12px}
+  .grp-row .cnt{font-weight:400;color:var(--sub);font-size:11px;margin-left:8px}
+  .fold{cursor:pointer;color:var(--sub);display:inline-block;width:14px}
+  .fold.open{transform:rotate(90deg)}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;overflow-x:auto}
+  .col{background:#f8fafc;border-radius:10px;padding:10px;min-height:200px}
+  .col-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:10px;padding:0 2px}
+  .col-h .n{margin-left:auto;background:#e2e8f0;color:var(--sub);border-radius:10px;padding:0 7px;font-size:11px}
+  .tcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:9px;box-shadow:0 1px 2px rgba(0,0,0,.03);cursor:pointer;position:relative}
+  .tcard .card-ops{position:absolute;top:7px;right:7px;display:none;gap:2px;background:#fff;border-radius:5px;padding:2px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+  .tcard:hover .card-ops{display:flex}
+  .tcard:hover{border-color:var(--primary)}
+  .tcard .tt{font-size:12.5px;font-weight:500;line-height:1.4}
+  .tcard .meta{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .tcard .who{width:20px;height:20px;border-radius:50%;background:#e0e7ff;color:#4338ca;font-size:10px;display:grid;place-items:center}
+  .tag-mini{font-size:10px;padding:1px 6px;border-radius:4px;background:#f1f5f9;color:var(--sub)}
+
+  /* 导入向导 */
+  .steps{display:flex;gap:0;margin-bottom:22px}
+  .step{flex:1;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--sub)}
+  .step .num{width:26px;height:26px;border-radius:50%;background:#e2e8f0;color:var(--sub);display:grid;place-items:center;font-weight:600;flex-shrink:0}
+  .step.on{color:var(--primary);font-weight:600}
+  .step.on .num{background:var(--primary);color:#fff}
+  .step.done .num{background:var(--green);color:#fff}
+  .step .ln{flex:1;height:1px;background:var(--line);margin:0 8px}
+  .wizard-body{min-height:280px}
+  .drop{border:2px dashed #cbd5e1;border-radius:12px;padding:38px;text-align:center;color:var(--sub);cursor:pointer;transition:.15s}
+  .drop:hover{border-color:var(--primary);background:#f8fbff;color:var(--primary)}
+  .drop .big{font-size:32px;opacity:.5;margin-bottom:8px}
+  .note{background:#f8fafc;border-left:3px solid var(--primary);padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:var(--sub);line-height:1.7;margin-top:14px}
+
+  .risk-tree{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .risk-grp{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .risk-grp .h{padding:10px 13px;color:#fff;font-weight:600;font-size:13px}
+  .risk-grp ul{list-style:none;padding:8px 13px 12px}
+  .risk-grp li{font-size:12px;padding:5px 0;color:var(--txt);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .risk-grp li .op-btn{font-size:11px;padding:1px 3px}
+  .risk-grp li .op-btn + .op-btn{margin-left:0;padding-left:4px}
+
+  .crumb-link{cursor:pointer;color:var(--primary)}
+  .crumb-link:hover{text-decoration:underline}
+  .hint{font-size:11px;color:#94a3b8;margin-top:4px}
+  #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--navy2);color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tcard:active{cursor:grabbing}
+
+  /* 资金 / 成本 / 人员 / 自助分析 */
+  .aging{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600}
+  .aging.g{background:#dcfce7;color:#16a34a}.aging.a{background:#fef3c7;color:#d97706}.aging.r{background:#fee2e2;color:#dc2626}
+  .split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .split .b{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#fff}
+  .split .b .t{font-size:11px;color:var(--sub)}
+  .split .b .v{font-size:19px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums}
+  .field-pool{display:flex;gap:8px;flex-wrap:wrap;min-height:46px;padding:10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc}
+  .chip{font-size:11px;padding:4px 9px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--txt);cursor:pointer;user-select:none}
+  .chip:hover{border-color:var(--primary);color:var(--primary)}
+  .chip.on{background:var(--blue-bg);border-color:#93c5fd;color:var(--primary-d);font-weight:600}
+  .axis{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-bottom:9px;font-size:12px}
+  .axis .lb{color:var(--sub)}
+  .axis .zone{min-height:38px;border:1px dashed #cbd5e1;border-radius:7px;padding:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .canvas{background:#0f172a;border-radius:12px;padding:16px;min-height:390px}
+  .canvas .ch{color:#cbd5e1;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .canvas .ch small{color:#64748b;font-weight:400;font-size:11px}
+  .chart-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+  .chart{background:#fff;border-radius:10px;padding:14px}
+  .chart .ct{font-size:12px;font-weight:600;margin-bottom:4px}
+  .chart .cs{font-size:10px;color:#94a3b8;margin-bottom:12px}
+  .hbar{display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:9px}
+  .hbar .nm{width:84px;color:var(--sub);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbar .tr{flex:1;height:13px;background:#f1f5f9;border-radius:3px;overflow:hidden}
+  .hbar .tr i{display:block;height:100%;border-radius:3px}
+  .hbar .vl{width:78px;text-align:right;font-variant-numeric:tabular-nums}
+  .trend{display:flex;align-items:flex-end;gap:14px;height:160px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+  .trend .m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .trend .bars{display:flex;align-items:flex-end;gap:4px;height:calc(100% - 20px);width:100%;justify-content:center}
+  .trend .bars i{width:18px;display:block;border-radius:3px 3px 0 0;min-height:3px}
+  .trend .lb{font-size:11px;color:var(--sub)}
+  /* 驾驶舱主题分区 */
+  .theme-sec{margin-bottom:22px}
+  .theme-hd{display:flex;align-items:center;gap:9px;margin:0 0 12px}
+  .theme-hd .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px}
+  .theme-hd h2{font-size:15px;font-weight:600}
+  .theme-hd .sub{font-size:11px;color:var(--sub);margin-left:4px}
+  .theme-hd .ln{flex:1;height:1px;background:var(--line);margin-left:6px}
+  .theme-hd .tag{font-size:11px;padding:3px 9px;border-radius:5px;background:#f1f5f9;color:var(--sub)}
+  /* 任务负责人分布（纵向柱） */
+  .vchart{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:12px;align-items:end;height:150px;padding:8px 2px 0;border-bottom:1px solid var(--line)}
+  .vcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .vcol .n{font-size:11px;color:var(--sub)}
+  .vcol .vb{width:30px;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:0}
+  .vcol .seg{width:100%;display:block}
+  .vcol .nm{font-size:11px;color:var(--txt);margin-top:3px;text-align:center;white-space:nowrap}
+  .vlegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:10.5px;color:var(--sub);justify-content:center}
+  .vlegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  /* 项目执行人看板（横向堆叠条） */
+  .estk{display:flex;flex-direction:column;gap:11px}
+  .estk .row{display:flex;align-items:center;gap:8px;font-size:11px}
+  .estk .nm{width:88px;flex-shrink:0;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .estk .bar{display:flex;height:15px;border-radius:3px;overflow:hidden;background:#f1f5f9;flex:1}
+  .estk .bar i{display:block;height:100%}
+  /* 优先级 × 状态热力图 */
+  .heat{width:100%;border-collapse:collapse;font-size:11px}
+  .heat th,.heat td{border:1px solid #fff;text-align:center;padding:0}
+  .heat th{background:#f8fafc;color:var(--sub);font-weight:500;padding:6px 4px;font-size:10.5px}
+  .heat td{padding:0}
+  .heat .cell{height:34px;display:grid;place-items:center;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+  .heat .cell.zero{color:#cbd5e1}
+  .heat .rh{background:#f8fafc;color:var(--sub);font-weight:500;padding:6px 8px;text-align:left;font-size:10.5px;white-space:nowrap}
+  /* 驾驶舱可穿透元素 */
+  .drillable{cursor:pointer;position:relative;transition:.15s}
+  .drillable:hover{border-color:var(--primary)!important;box-shadow:0 4px 14px rgba(37,99,235,.13)!important;transform:translateY(-1px)}
+  .drillable:hover::after{content:'↗ 下钻';position:absolute;top:8px;right:9px;font-size:10px;color:var(--primary);background:var(--blue-bg);padding:2px 6px;border-radius:5px;z-index:2}
+  .kpi.drillable:hover .lb,.card.drillable:hover .card-h h3{color:var(--primary)}
+  .heat .cell{cursor:pointer}
+  .heat .cell:hover{outline:2px solid var(--primary);outline-offset:-2px}
+  .filters input[type=date]{padding:6px 8px;font-size:12px}
+  .filters .tilde{color:#94a3b8;font-size:12px}
+  /* 增删改查：行操作列 / 复选框 / 模态框 */
+  .ops{white-space:nowrap}
+  .op-btn{border:none;background:none;color:var(--primary);cursor:pointer;font-size:12px;padding:2px 5px;font-family:inherit}
+  .op-btn:hover{text-decoration:underline}
+  .op-btn.danger{color:var(--red)}
+  .op-btn.warn{color:var(--amber)}
+  .op-btn + .op-btn{border-left:1px solid var(--line);margin-left:2px;padding-left:7px}
+  td.ck,th.ck{width:32px;text-align:center}
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;width:min(560px,96vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .modal-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .modal-h h3{margin:0;font-size:15px}
+  .modal-h .x{border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer;line-height:1}
+  .modal-b{padding:18px 20px}
+  .modal-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}
+  .fi label{display:block;font-size:11px;color:var(--sub);margin-bottom:5px}
+  .fi input,.fi select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;color:var(--txt)}
+  .fi input[readonly],.fi select[disabled]{background:#f1f5f9;color:#94a3b8}
+  .fi.full{grid-column:1/-1}
+  .ro-tip{font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.6}
+  .confirm-txt{font-size:13px;color:var(--txt);line-height:1.8}
+  .confirm-txt b{color:var(--red)}
+  @media(max-width:1100px){.kpis,.risk-tree,.split{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.board{grid-template-columns:repeat(5,180px)}.chart-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="side">
+    <div class="logo"><b>信息化项目管理平台</b><span>Enterprise Management System</span></div>
+    <nav class="nav">
+      <div class="nav-g">经营分析</div>
+      <a data-p="dash" class="on"><span class="ic">◫</span>驾驶舱</a>
+      <a data-p="cost"><span class="ic">◈</span>成本管理</a>
+      <a data-p="bi"><span class="ic">▦</span>自助分析大屏</a>
+      <div class="nav-g">业务管理</div>
+      <a data-p="sales"><span class="ic">▧</span>销售管理</a>
+      <a data-p="projects"><span class="ic">▣</span>项目管理</a>
+      <a data-p="tasks"><span class="ic">▤</span>任务管理</a>
+      <a data-p="purchase"><span class="ic">▥</span>采购台账</a>
+      <a data-p="risk"><span class="ic">△</span>风险管理</a>
+      <div class="nav-g">资金管理</div>
+      <a data-p="receipt"><span class="ic">↙</span>收款管理</a>
+      <a data-p="payment"><span class="ic">↗</span>付款管理</a>
+      <div class="nav-g">组织管理</div>
+      <a data-p="staff"><span class="ic">♙</span>人员管理</a>
+      <div class="nav-g">数据工具</div>
+      <a data-p="import"><span class="ic">⇪</span>Excel 数据导入</a>
+      <div class="nav-g">穿透视图</div>
+      <a data-p="l2"><span class="ic">↳</span>项目详情 L2</a>
+      <a data-p="l3"><span class="ic">↳</span>业务明细 L3</a>
+    </nav>
+    <div class="side-ft">交互原型 · 样例数据<br>点击菜单与卡片体验穿透</div>
+  </aside>
+
+  <!-- 主区 -->
+  <div class="main">
+    <div class="top">
+      <div class="crumb" id="crumb"><b>驾驶舱</b></div>
+      <div class="top-r"><span class="tag">演示账号：项目经理</span><div class="avatar">经</div></div>
+    </div>
+    <div class="content">
+
+      <!-- ========== 驾驶舱 L1 ========== -->
+      <section class="page on" id="dash">
+        <div class="phead">
+          <div><h1>驾驶舱</h1><div class="desc">集团总览 · 数据截至 2026-12-19 · 金额单位：元（含税，毛利按不含税）</div></div>
+          <div class="right"><button class="btn sm">本月 ⌄</button><button class="btn sm">导出</button></div>
+        </div>
+
+        <!-- ===== 主题一：经营 ===== -->
+        <div class="theme-sec">
+          <div class="theme-hd"><span class="ic" style="background:#2563eb">¥</span><h2>经营</h2><span class="sub">销售 · 采购 · 收款 · 付款 · 成本毛利</span><span class="ln"></span><span class="tag">数据截至 2026-12-19</span></div>
+          <div class="kpis">
+            <div class="kpi drillable" onclick="drill('order_total')"><div class="lb"><span class="dot" style="background:#2563eb"></span>订单合计金额</div><div class="val">¥ 4,830,000<small>含税</small></div><div class="ft"><span class="up">↑ 12.4%</span> 较上月 · 不含税 ¥4,274,336</div></div>
+            <div class="kpi drillable" onclick="drill('ar_month')"><div class="lb"><span class="dot" style="background:#16a34a"></span>本月应收</div><div class="val">¥ 1,120,000</div><div class="ft">已开票未收款 · 账龄 30/60/90 天预警</div></div>
+            <div class="kpi drillable" onclick="drill('ap_month')"><div class="lb"><span class="dot" style="background:#d97706"></span>本月应付</div><div class="val">¥ 760,000</div><div class="ft">已对账未付款 · 6 笔待付</div></div>
+            <div class="kpi drillable" onclick="drill('gross')"><div class="lb"><span class="dot" style="background:#0d9488"></span>毛利合计</div><div class="val">¥ 1,814,336</div><div class="ft">按不含税收入 · 毛利率 42.4%</div></div>
+            <div class="kpi drillable" onclick="drill('order_new')"><div class="lb"><span class="dot" style="background:#2563eb"></span>本月新增订单</div><div class="val">¥ 4,290,000</div><div class="ft">3 笔 · 占累计订单 88.8%</div></div>
+            <div class="kpi drillable" onclick="drill('ar_overdue')"><div class="lb"><span class="dot" style="background:#dc2626"></span>逾期应收</div><div class="val" style="color:#dc2626">¥ 420,000</div><div class="ft">1 笔超 90 天 · 回款风险高</div></div>
+            <div class="kpi drillable" onclick="drill('pur_transit')"><div class="lb"><span class="dot" style="background:#d97706"></span>采购在途</div><div class="val">¥ 440,000</div><div class="ft">合同签订中 + 已签订未到货</div></div>
+          </div>
+          <div class="grid2">
+            <div class="card drillable" onclick="drill('trend')">
+              <div class="card-h"><h3>近 6 个月签约与回款趋势</h3><span class="more">单位：万元 · 含税签约 / 实收回款</span></div>
+              <div class="card-b">
+                <div class="trend" id="trendChart"></div>
+                <div style="display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:11px;color:#64748b">
+                  <span><i style="display:inline-block;width:10px;height:10px;background:#2563eb;border-radius:2px"></i> 签约额</span>
+                  <span><i style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px"></i> 回款额</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h3>采购合同状态分布</h3><span class="more">履约阶段 + 付款状态（正交）</span></div>
+              <div class="card-b">
+                <div style="font-size:11px;color:var(--sub);margin-bottom:8px">履约阶段 <span style="color:var(--primary);cursor:pointer" onclick="drill('pur_stage')">↗ 下钻</span></div>
+                <div id="distPur" class="drillable" onclick="drill('pur_stage')"></div>
+                <div style="font-size:11px;color:var(--sub);margin:14px 0 8px">付款状态 <span style="color:var(--primary);cursor:pointer" onclick="drill('pur_pay')">↗ 下钻</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap" class="drillable" onclick="drill('pur_pay')">
+                  <span class="pill b">未付款 2</span><span class="pill a">部分付款 2</span><span class="pill g">已付款 1</span>
+                </div>
+                <div class="hint">存在「已到货验收 + 未付款」合同——两个维度独立统计</div>
+              </div>
+            </div>
+          </div>
+          <div class="card drillable" style="margin-bottom:0" onclick="drill('age')">
+            <div class="card-h"><h3>应收账龄结构</h3><span class="more">30 / 60 / 90 天三档预警</span></div>
+            <div class="card-b" id="distAge"></div>
+          </div>
+        </div>
+
+        <!-- ===== 主题二：项目与任务 ===== -->
+        <div class="theme-sec">
+          <div class="theme-hd"><span class="ic" style="background:#7c3aed">▤</span><h2>项目与任务</h2><span class="sub">项目阶段 · 进度 · 任务分布 · 执行人</span><span class="ln"></span><span class="tag">点击项目穿透 L2 → L3</span></div>
+          <div class="kpis">
+            <div class="kpi drillable" onclick="drill('proj_total')"><div class="lb"><span class="dot" style="background:#7c3aed"></span>项目总数</div><div class="val">4<small>个项目</small></div><div class="ft">进行中 2 · 已停滞 1 · 已完成 1</div></div>
+            <div class="kpi drillable" onclick="drill('task_total')"><div class="lb"><span class="dot" style="background:#2563eb"></span>任务总数</div><div class="val">10<small>条</small></div><div class="ft">覆盖 9 类任务类型 · 6 种状态</div></div>
+            <div class="kpi drillable" onclick="drill('task_doing')"><div class="lb"><span class="dot" style="background:#16a34a"></span>进行中任务</div><div class="val">3<small>条</small></div><div class="ft">待规划 2 · 未开始 2 · 已完成 2</div></div>
+            <div class="kpi drillable" onclick="drill('task_stall')"><div class="lb"><span class="dot" style="background:#dc2626"></span>停滞 / 逾期任务</div><div class="val" style="color:#dc2626">4<small>条</small></div><div class="ft">停滞 1 + P0 逾期 3 · 自动生成风险候选</div></div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <div class="card-h"><h3>项目卡片</h3><span class="more">点击卡片穿透至 L2 →</span></div>
+              <div class="card-b"><div class="projs" id="projGrid"></div></div>
+            </div>
+            <div class="card drillable" onclick="drill('proj_status')">
+              <div class="card-h"><h3>项目状态分布</h3><span class="more">按状态分组</span></div>
+              <div class="card-b" id="distProj"></div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="card drillable" onclick="drill('task_owner')">
+              <div class="card-h"><h3>任务负责人分布</h3><span class="more">按执行人 × 任务类型</span></div>
+              <div class="card-b">
+                <div class="vchart" id="taskOwnerChart"></div>
+                <div class="vlegend" id="taskOwnerLegend"></div>
+              </div>
+            </div>
+            <div class="card drillable" onclick="drill('proj_exec')">
+              <div class="card-h"><h3>项目执行人看板</h3><span class="more">按项目 × 执行人</span></div>
+              <div class="card-b">
+                <div class="estk" id="projExecutorChart"></div>
+                <div class="vlegend" id="projExecutorLegend"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card drillable" style="margin-bottom:0" onclick="drill('heatmap')">
+            <div class="card-h"><h3>任务优先级与状态分布热力图</h3><span class="more">优先级 × 状态 · 色深表示任务数 · 点击格子下钻</span></div>
+            <div class="card-b"><table class="heat" id="taskHeatmap"></table></div>
+          </div>
+        </div>
+
+        <!-- ===== 主题三：风险 ===== -->
+        <div class="theme-sec">
+          <div class="theme-hd"><span class="ic" style="background:#dc2626">△</span><h2>风险预警</h2><span class="sub">项目 · 采购 · 销售 · 回款 四类风险</span><span class="ln"></span><span class="tag">概率 × 影响 ≥15 自动转高风险</span></div>
+          <div class="grid2">
+            <div class="card drillable" onclick="drill('risk')">
+              <div class="card-h"><h3>风险预警清单</h3><span class="more">查看全部 →</span></div>
+              <div class="card-b" style="padding-top:6px">
+                <ul class="alerts">
+                  <li><span class="lv" style="background:#dc2626"></span><div class="tx"><b>需求变更超阈值</b><div class="meta">威海能碳平台 · 项目风险 · 高（概率4×影响4=16）</div></div></li>
+                  <li><span class="lv" style="background:#dc2626"></span><div class="tx"><b>应收逾期 92 天</b><div class="meta">河钢集团 · 回款风险 · 高 · 财务负责人</div></div></li>
+                  <li><span class="lv" style="background:#d97706"></span><div class="tx"><b>采购交期延误 12 天</b><div class="meta">CBAM申报模块 · 采购风险 · 中</div></div></li>
+                  <li><span class="lv" style="background:#d97706"></span><div class="tx"><b>代码缺陷密度偏高</b><div class="meta">碳金融分析系统 · 项目风险 · 中</div></div></li>
+                </ul>
+              </div>
+            </div>
+            <div class="card drillable" onclick="drill('health')">
+              <div class="card-h"><h3>经营健康度</h3><span class="more">风险 · 逾期 · 交付口径</span></div>
+              <div class="card-b">
+                <div class="split" style="margin-bottom:12px">
+                  <div class="b"><div class="t">高风险项</div><div class="v" style="color:#dc2626">2</div></div>
+                  <div class="b"><div class="t">中风险项</div><div class="v" style="color:#d97706">3</div></div>
+                  <div class="b"><div class="t">低风险项</div><div class="v" style="color:#16a34a">5</div></div>
+                </div>
+                <div style="font-size:12px;line-height:1.9;color:#475569">
+                  <div>· 风险值 = 概率 × 影响，≥15 自动转高风险预警</div>
+                  <div>· 任务停滞 / P0 逾期自动生成风险候选，进入审批流</div>
+                  <div>· 项目进度按完成数量法汇总，与工时口径独立</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">驾驶舱按「经营 / 项目与任务 / 风险」三主题分区展示。全部指标取自《指标口径字典》，L1 合计 = L2 项目之和 = L3 明细之和；经营金额默认含税，毛利与毛利率按不含税口径。点击项目卡片可逐层穿透至明细。</div>
+      </section>
+
+      <!-- ========== 项目详情 L2 ========== -->
+      <section class="page" id="l2">
+        <div class="phead">
+          <div><h1 id="l2title">项目详情 · 威海能碳管理平台</h1><div class="desc">单项目详情 · 指标口径与 L1 一致</div></div>
+          <div class="right"><button class="btn sm" onclick="go('dash')">← 返回驾驶舱</button></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb">项目进度（完成数量法）</div><div class="val" id="l2prog">65<small>%</small></div><div class="ft">已完成子任务数 ÷ 总数 · 不按工时加权</div></div>
+          <div class="kpi"><div class="lb">项目收入（不含税）</div><div class="val">¥ 1,132,743</div><div class="ft">订单含税 ¥1,280,000</div></div>
+          <div class="kpi"><div class="lb">实际成本</div><div class="val">¥ 688,000</div><div class="ft">人工 + 采购付款 + 其他费用</div></div>
+          <div class="kpi"><div class="lb">毛利 / 毛利率</div><div class="val" style="color:#16a34a">¥ 444,743</div><div class="ft">毛利率 39.3% · 按不含税收入</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>可穿透指标</h3><span class="more">点击指标进入 L3 明细 →</span></div>
+          <div class="card-b"><div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" onclick="go('l3')">销售订单明细 →</button>
+            <button class="btn" onclick="go('l3')">采购 8 阶段台账 →</button>
+            <button class="btn" onclick="go('l3')">风险清单 →</button>
+            <button class="btn" onclick="go('l3')">收付款流水 →</button>
+            <button class="btn" onclick="go('l3')">任务与缺陷明细 →</button>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ========== 业务明细 L3 ========== -->
+      <section class="page" id="l3">
+        <div class="phead">
+          <div><h1>业务明细 · 采购台账</h1><div class="desc">L3 明细 · 汇总金额与 L1/L2 完全一致</div></div>
+          <div class="right"><button class="btn sm" onclick="go('l2')">← 返回项目详情</button><button class="btn sm pri">导出</button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>采购合同台账</h3><span class="more">累计已付/未付为派生值，实时计算</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>履约状态</label><select><option>全部</option><option>询价</option><option>招标</option><option>已签订未到货</option><option>已到货/验收</option></select>
+              <label>付款状态</label><select><option>全部</option><option>未付款</option><option>部分付款</option><option>已付款</option></select>
+              <input placeholder="搜索合同/供应商">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>合同编号</th><th>供应商</th><th>履约状态</th><th>付款状态</th><th class="num">合同金额</th><th class="num">累计已付</th><th class="num">累计未付</th></tr></thead>
+              <tbody id="purBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 项目管理（独立菜单） ========== -->
+      <section class="page" id="projects">
+        <div class="phead">
+          <div><h1>项目管理</h1><div class="desc">项目主数据 · 任务隶属于项目 · 项目进度由名下任务汇总</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('project')">+ 新建项目</button>
+            <button class="btn sm" onclick="batchDel('project')">批量删除</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button>
+            <button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="views" id="projViews">
+          <span class="on" data-v="project">按项目查看</span>
+          <span data-v="owner">按负责人查看</span>
+          <span data-v="status">按状态查看</span>
+          <span data-v="all">所有项目</span>
+          <span class="plus">＋</span>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3 id="projListTitle">项目视图 · 按项目查看</h3><span class="more">同一份数据，四种看法；点击项目名查看其名下任务 →</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>立项日期</label><input type="date" id="projFrom"><span class="tilde">~</span><input type="date" id="projTo" onchange="renderProjList()">
+              <label>客户</label><select id="projCust" onchange="renderProjList()"><option>全部</option><option>威海钢铁</option><option>河钢集团</option><option>某金融机构</option><option>出口企业</option></select>
+              <label>项目经理</label><select id="projPm" onchange="renderProjList()"><option>全部</option><option>张经理</option><option>李经理</option><option>王经理</option><option>赵经理</option></select>
+              <label>状态</label><select id="projStatus" onchange="renderProjList()"><option>全部</option><option>进行中</option><option>已停滞</option><option>已完成</option></select>
+              <label>合同额</label><select id="projAmt" onchange="renderProjList()"><option>全部</option><option>100万以上</option><option>50-100万</option><option>50万以下</option></select>
+              <input id="projKw" placeholder="搜索项目名称 / 编号" oninput="renderProjList()">
+            </div>
+            <div class="tbl-wrap" id="projTblWrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>项目编号</th><th>项目名称</th><th>客户</th><th>项目经理</th><th>状态</th><th class="num">合同额(含税)</th><th class="num">进度</th><th class="num">任务数</th><th>操作</th></tr></thead>
+              <tbody id="projListBody"></tbody>
+            </table></div>
+            <div class="projs" id="projCardGrid" style="display:none;margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="note">项目与任务为一对多关系：任务表的「所属项目」外键指向项目。项目进度 = 名下已完成叶子任务数 ÷ 叶子任务总数（A6 完成数量口径），不落库、随任务状态实时变化。</div>
+      </section>
+
+      <!-- ========== 任务管理（独立菜单） ========== -->
+      <section class="page" id="tasks">
+        <div class="phead">
+          <div><h1>任务管理</h1><div class="desc">任务隶属于项目 · 对标飞书多维表格 · 卡片可拖拽改状态</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('task')">+ 新建任务</button>
+            <button class="btn sm" onclick="batchDel('task')">批量删除</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button>
+            <button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label>所属项目</label><select id="projFilter" onchange="renderBoard()"><option value="">全部项目</option></select>
+          <label>任务类型</label><select id="taskTypeFilter" onchange="renderBoard()"><option>全部</option><option>需求</option><option>原型</option><option>开发</option><option>测试</option><option>部署</option><option>Bug</option><option>实施</option><option>运维</option><option>其他</option></select>
+          <label>执行人</label><select id="taskWhoFilter" onchange="renderBoard()"><option>全部</option><option>张</option><option>李</option><option>王</option><option>陈</option><option>刘</option><option>赵</option></select>
+          <label>优先级</label><select id="taskPrioFilter" onchange="renderBoard()"><option>全部</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select>
+          <label>截止日期</label><input type="date" id="taskDueFrom"><span class="tilde">~</span><input type="date" id="taskDueTo" onchange="renderBoard()">
+          <input id="taskKw" placeholder="搜索任务名称" oninput="renderBoard()">
+          <span style="margin-left:auto;color:#2563eb;font-size:12px">↔ 按住卡片拖到任意列即可改状态（含回退）</span>
+        </div>
+        <div class="views" id="taskViews"><span class="on">状态看板</span><span>进展甘特</span><span>按项目</span><span>按优先级</span><span>所有任务</span><span>截止日历</span></div>
+        <div class="board" id="board"></div>
+        <div class="note">看板卡片字段可配置：所属项目 / 起止时间 / 优先级 / 执行人 / 进度。<b>拖拽换列即改状态</b>：把「进行中」拖回「待规划」等回退操作会自动变更状态并留痕；拖到「已完成」进度自动置 100%，拖出则回退进度。取消/重开仍需审批。父任务进度按"已完成子任务数÷总数"自动算，不落库。</div>
+      </section>
+
+      <!-- ========== 采购台账 ========== -->
+      <section class="page" id="purchase">
+        <div class="phead">
+          <div><h1>采购台账（8 阶段）</h1><div class="desc">履约 6 阶段 + 付款 3 状态，两维正交 · 汇总与明细同源</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('purchase')">+ 新增合同</button>
+            <button class="btn sm" onclick="batchDel('purchase')">批量删除</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button><button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#2563eb"></span>合同总额（含税）</div><div class="val">¥ 1,005,000</div><div class="ft">5 份采购合同 · 样例台账</div></div>
+          <div class="kpi"><div class="lb">累计已付款</div><div class="val" style="color:#16a34a">¥ 285,000</div><div class="ft">Σ 付款流水</div></div>
+          <div class="kpi"><div class="lb">累计未付款</div><div class="val" style="color:#dc2626">¥ 720,000</div><div class="ft">合同总额 − 累计已付 · 派生字段</div></div>
+          <div class="kpi"><div class="lb">在途合同</div><div class="val">2<small>份</small></div><div class="ft">合同签订中 1 · 已签订未到货 1</div></div>
+        </div>
+        <div class="split">
+          <div class="b"><div class="t">未付款</div><div class="v" style="color:#dc2626;font-size:15px;margin-top:8px">2 份 · ¥500,000</div></div>
+          <div class="b"><div class="t">部分付款</div><div class="v" style="color:#d97706;font-size:15px;margin-top:8px">2 份 · ¥220,000</div></div>
+          <div class="b"><div class="t">已付款</div><div class="v" style="color:#16a34a;font-size:15px;margin-top:8px">1 份 · ¥0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>采购合同台账</h3><span class="more">累计已付/未付为派生值，实时计算</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>签订日期</label><input type="date" id="purFrom"><span class="tilde">~</span><input type="date" id="purTo" onchange="renderPur()">
+              <label>履约阶段</label><select id="purStage" onchange="renderPur()"><option>全部</option><option>询价</option><option>招标</option><option>合同签订中</option><option>合同已签订</option><option>已签订未到货</option><option>已到货/验收</option></select>
+              <label>付款状态</label><select id="purPay" onchange="renderPur()"><option>全部</option><option>已付款</option><option>部分付款</option><option>未付款</option></select>
+              <label>供应商</label><select id="purSup" onchange="renderPur()"><option>全部</option><option>河钢设备供应</option><option>威海自动化</option><option>北京的软件</option><option>华北仪表</option><option>绿能科技</option></select>
+              <label>合同金额</label><select id="purAmt" onchange="renderPur()"><option>全部</option><option>10万以下</option><option>10-30万</option><option>30万以上</option></select>
+              <input id="purKw" placeholder="搜索合同/供应商" oninput="renderPur()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>合同编号</th><th>供应商</th><th>履约阶段</th><th>付款状态</th><th class="num">合同金额</th><th>付款日期</th><th class="num">本次付款</th><th class="num">累计已付</th><th class="num">累计未付</th><th>操作</th></tr></thead>
+              <tbody id="purBody2"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 风险管理 ========== -->
+      <section class="page" id="risk">
+        <div class="phead">
+          <div><h1>风险管理</h1><div class="desc">四大类风险 · 风险值 = 概率(1-5) × 影响(1-5) · ≥15 为高风险</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="toast('新增风险：选择类别、关联对象，填写概率/影响后提交（演示）')">+ 新增风险</button>
+            <button class="btn sm" onclick="batchDel('risk')">批量关闭</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button><button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label>风险类别</label><select id="riskCat" onchange="renderRisk()"><option>全部</option><option>项目风险</option><option>采购风险</option><option>销售风险</option><option>回款风险</option></select>
+          <label>风险等级</label><select id="riskLevel" onchange="renderRisk()"><option>全部</option><option>高</option><option>中</option><option>低</option></select>
+          <input id="riskKw" placeholder="搜索风险项" oninput="renderRisk()">
+          <span style="margin-left:auto;color:#64748b;font-size:12px">风险值 = 概率 × 影响 · ≥15 为高风险</span>
+        </div>
+        <div class="risk-tree" id="riskTree"></div>
+      </section>
+
+      <!-- ========== 销售管理 ========== -->
+      <section class="page" id="sales">
+        <div class="phead">
+          <div><h1>销售管理</h1><div class="desc">客户 → 销售订单 → 回款跟踪 · 含税 / 税额 / 不含税三字段（A4 口径）</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('sales')">+ 新建销售订单</button>
+            <button class="btn sm" onclick="batchDel('sales')">批量删除</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#2563eb"></span>订单合计金额（含税）</div><div class="val">¥ 4,830,000</div><div class="ft">4 笔有效订单 · 驾驶舱 L1 同口径</div></div>
+          <div class="kpi"><div class="lb">不含税金额</div><div class="val">¥ 4,274,336</div><div class="ft">毛利统一按不含税核算</div></div>
+          <div class="kpi"><div class="lb">税额合计</div><div class="val">¥ 555,664</div><div class="ft">含税 = 不含税 + 税额，DB 校验</div></div>
+          <div class="kpi"><div class="lb">已开票未收款</div><div class="val">¥ 1,252,000</div><div class="ft">应收余额 · 见收款管理</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>销售订单台账</h3><span class="more">点击订单号查看回款流水 →</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>签订日期</label><input type="date" id="salesFrom"><span class="tilde">~</span><input type="date" id="salesTo" onchange="renderSales()">
+              <label>客户</label><select id="salesCust" onchange="renderSales()"><option>全部</option><option>威海钢铁</option><option>河钢集团</option><option>某金融机构</option><option>出口企业</option></select>
+              <label>关联项目</label><select id="salesProj" onchange="renderSales()"><option>全部</option><option>威海能碳管理平台</option><option>高炉煤气 CEMS 监测</option><option>碳金融分析系统</option><option>CBAM 申报模块</option></select>
+              <label>状态</label><select id="salesStatus" onchange="renderSales()"><option>全部</option><option>已签订</option><option>部分回款</option><option>已回款</option></select>
+              <label>含税金额</label><select id="salesAmt" onchange="renderSales()"><option>全部</option><option>50万以下</option><option>50-100万</option><option>100万以上</option></select>
+              <input id="salesKw" placeholder="搜索订单号 / 客户 / 项目" oninput="renderSales()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>订单编号</th><th>客户</th><th>签订日期</th><th class="num">含税金额</th><th class="num">税额</th><th class="num">不含税金额</th><th>状态</th><th>关联项目</th><th class="num">回款进度</th><th>操作</th></tr></thead>
+              <tbody id="salesBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="note">录入规则：前端按「含税金额 + 税率」自动算出税额与不含税金额，业务不必手填三个数。数据库 CHECK 约束「含税 = 不含税 + 税额」，手工录入对不上将被拒绝保存。订单与项目为一对一关联，毛利核算取不含税金额。</div>
+      </section>
+
+      <!-- ========== 收款管理 ========== -->
+      <section class="page" id="receipt">
+        <div class="phead">
+          <div><h1>收款管理</h1><div class="desc">应收单 → 收款流水 → 账龄预警（30 / 60 / 90 天三档）</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('receipt')">+ 登记收款</button>
+            <button class="btn sm warn" onclick="batchDel('receipt')">批量作废</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#16a34a"></span>本月应收</div><div class="val">¥ 1,120,000</div><div class="ft">已开票未收款 · 与 L1 一致</div></div>
+          <div class="kpi"><div class="lb">应收余额</div><div class="val">¥ 1,252,000</div><div class="ft">= Σ(应收 − 已收)</div></div>
+          <div class="kpi"><div class="lb">本月已收</div><div class="val">¥ 640,000</div><div class="ft">3 笔收款流水</div></div>
+          <div class="kpi"><div class="lb">逾期金额</div><div class="val" style="color:#dc2626">¥ 420,000</div><div class="ft">1 笔超 90 天 · 回款风险高</div></div>
+        </div>
+        <div class="split">
+          <div class="b"><div class="t">账龄 ≤ 30 天</div><div class="v" style="color:#16a34a">¥ 0</div></div>
+          <div class="b"><div class="t">账龄 31 – 90 天</div><div class="v" style="color:#d97706">¥ 832,000</div></div>
+          <div class="b"><div class="t">账龄 &gt; 90 天</div><div class="v" style="color:#dc2626">¥ 420,000</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>应收与收款流水</h3><span class="more">未收金额为派生值，实时计算</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>应收日期</label><input type="date" id="recFrom"><span class="tilde">~</span><input type="date" id="recTo" onchange="renderReceipt()">
+              <label>账龄</label><select id="recAge" onchange="renderReceipt()"><option>全部</option><option>≤30天</option><option>31-90天</option><option>&gt;90天</option></select>
+              <label>状态</label><select id="recStatus" onchange="renderReceipt()"><option>全部</option><option>逾期</option><option>部分收款</option><option>已结清</option></select>
+              <label>客户</label><select id="recCust" onchange="renderReceipt()"><option>全部</option><option>河钢集团</option><option>威海钢铁</option><option>某金融机构</option><option>出口企业</option></select>
+              <label>风险等级</label><select id="recRisk" onchange="renderReceipt()"><option>全部</option><option>高</option><option>中</option><option>低</option></select>
+              <input id="recKw" placeholder="搜索客户 / 应收单号" oninput="renderReceipt()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>应收单号</th><th>客户</th><th>关联订单</th><th class="num">应收金额</th><th class="num">已收金额</th><th class="num">未收金额</th><th>账龄</th><th>风险</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="receiptBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="note">台账模式（A2）：只登记收付款流水，不做在线支付、不接支付网关。防重复以「凭证号 + 单号」去重；月度做对账标记。资金类 Excel 导入按 B1 定案——全部成功才提交，任一行失败整批回滚，绝不产生半成品。</div>
+      </section>
+
+      <!-- ========== 付款管理 ========== -->
+      <section class="page" id="payment">
+        <div class="phead">
+          <div><h1>付款管理</h1><div class="desc">应付单 → 付款流水 → 累计已付 / 累计未付（派生字段）</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('payment')">+ 登记付款</button>
+            <button class="btn sm warn" onclick="batchDel('payment')">批量作废</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#d97706"></span>本月应付</div><div class="val">¥ 760,000</div><div class="ft">本月已对账金额 · 与 L1 一致</div></div>
+          <div class="kpi"><div class="lb">累计未付</div><div class="val">¥ 720,000</div><div class="ft">= Σ(应付 − 累计已付)</div></div>
+          <div class="kpi"><div class="lb">本月已付</div><div class="val">¥ 510,000</div><div class="ft">3 笔付款流水</div></div>
+          <div class="kpi"><div class="lb">待付笔数</div><div class="val">4<small>笔</small></div><div class="ft">未付 2 · 部分付款 2</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>应付与付款流水</h3><span class="more">付款状态与采购履约状态正交（A3）</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>付款日期</label><input type="date" id="payFrom"><span class="tilde">~</span><input type="date" id="payTo" onchange="renderPayment()">
+              <label>付款状态</label><select id="payStatus" onchange="renderPayment()"><option>全部</option><option>未付款</option><option>部分付款</option><option>已付款</option></select>
+              <label>供应商</label><select id="paySup" onchange="renderPayment()"><option>全部</option><option>河钢设备供应</option><option>威海自动化</option><option>北京的软件</option><option>华北仪表</option><option>绿能科技</option></select>
+              <label>关联合同</label><select id="payContract" onchange="renderPayment()"><option>全部</option><option>GC-2026-011</option><option>GC-2026-009</option><option>GC-2026-007</option><option>GC-2026-005</option><option>GC-2026-003</option></select>
+              <label>未付金额</label><select id="payUnpaid" onchange="renderPayment()"><option>全部</option><option>10万以上</option><option>10万以下</option></select>
+              <input id="payKw" placeholder="搜索应付单号 / 合同号" oninput="renderPayment()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>应付单号</th><th>供应商</th><th>关联合同</th><th class="num">应付金额</th><th>付款日期</th><th class="num">本次付款</th><th class="num">累计已付</th><th class="num">累计未付</th><th>付款状态</th><th>操作</th></tr></thead>
+              <tbody id="paymentBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="note">累计已付 = Σ付款流水，累计未付 = 应付金额 − 累计已付，两者均为派生字段、不允许手工录入。「已到货验收 + 未付款」可同时成立——货与钱是两条独立的线，与采购台账的履约 6 阶段共同构成 A3 正交设计。</div>
+      </section>
+
+      <!-- ========== 成本管理 ========== -->
+      <section class="page" id="cost">
+        <div class="phead">
+          <div><h1>成本管理</h1><div class="desc">人工（工时 × 生效费率）+ 采购付款 + 其他费用 · 毛利按不含税收入</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="toast('录入其他费用：选择项目并填写费用科目/金额/凭证（演示）')">+ 录入其他费用</button>
+            <button class="btn sm">⇩ 导出</button><button class="btn sm">口径说明</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#7c3aed"></span>项目收入（不含税）</div><div class="val">¥ 4,274,336</div><div class="ft">4 个项目关联订单合计</div></div>
+          <div class="kpi"><div class="lb">实际成本合计</div><div class="val">¥ 2,460,000</div><div class="ft">人工 + 采购付款 + 其他费用</div></div>
+          <div class="kpi"><div class="lb">毛利合计</div><div class="val" style="color:#16a34a">¥ 1,814,336</div><div class="ft">收入 − 实际成本</div></div>
+          <div class="kpi"><div class="lb">综合毛利率</div><div class="val">42.4<small>%</small></div><div class="ft">毛利 ÷ 不含税收入</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>项目成本与毛利</h3><span class="more">与项目详情 L2 口径一致</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>项目</label><select id="costProj" onchange="renderCost()"><option>全部</option><option>威海能碳管理平台</option><option>高炉煤气 CEMS 监测</option><option>碳金融分析系统</option><option>CBAM 申报模块</option></select>
+              <label>毛利率</label><select id="costMargin" onchange="renderCost()"><option>全部</option><option>40%以上</option><option>40%以下</option></select>
+              <label>收入区间</label><select id="costRev" onchange="renderCost()"><option>全部</option><option>100万以上</option><option>50-100万</option><option>50万以下</option></select>
+              <input id="costKw" placeholder="搜索项目名称" oninput="renderCost()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>项目</th><th class="num">收入(不含税)</th><th class="num">人工成本</th><th class="num">采购付款</th><th class="num">其他费用</th><th class="num">实际成本</th><th class="num">毛利</th><th class="num">毛利率</th><th>操作</th></tr></thead>
+              <tbody id="costBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="note">生效费率 = 项目成员覆盖费率（hourly_rate_override）优先，否则取人员主档标准工时费率（hourly_rate）。人工成本按「工时 × 生效费率」归集；采购付款取付款流水；三者相加为实际成本。进度按完成数量法（A6），成本按工时加权——两条口径独立。</div>
+      </section>
+
+      <!-- ========== 人员管理 ========== -->
+      <section class="page" id="staff">
+        <div class="phead">
+          <div><h1>人员管理</h1><div class="desc">人员主档 · 项目成员 · 工时与费率 · 角色权限</div></div>
+          <div class="right">
+            <button class="btn sm pri" onclick="crudAdd('staff')">+ 新增员工</button>
+            <button class="btn sm" onclick="batchDel('staff')">批量删除</button>
+            <button class="btn sm" onclick="go('import')">⇪ 导入</button>
+            <button class="btn sm">⇩ 导出</button><button class="btn sm">模板下载</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lb"><span class="dot" style="background:#2563eb"></span>在职员工</div><div class="val">24<small>人</small></div><div class="ft">项目经理 4 · 开发 8 · 实施 5</div></div>
+          <div class="kpi"><div class="lb">本月工时合计</div><div class="val">1,860<small>h</small></div><div class="ft">来自工时登记，禁手改</div></div>
+          <div class="kpi"><div class="lb">平均负载率</div><div class="val">78<small>%</small></div><div class="ft">按预估工时加权核算</div></div>
+          <div class="kpi"><div class="lb">项目成员配置</div><div class="val">16<small>人次</small></div><div class="ft">可对项目单独覆盖费率</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>人员主档</h3><span class="more">费率来源：职级默认值 + 项目覆盖</span></div>
+          <div class="card-b">
+            <div class="filters">
+              <label>入职日期</label><input type="date" id="stFrom"><span class="tilde">~</span><input type="date" id="stTo" onchange="renderStaff()">
+              <label>角色</label><select id="stRole" onchange="renderStaff()"><option>全部</option><option>PM</option><option>MEMBER</option><option>EMPLOYEE</option></select>
+              <label>岗位</label><select id="stPos" onchange="renderStaff()"><option>全部</option><option>项目经理</option><option>需求工程师</option><option>开发工程师</option><option>前端工程师</option><option>实施工程师</option></select>
+              <label>状态</label><select id="stStatus" onchange="renderStaff()"><option>全部</option><option>在职</option><option>离职</option></select>
+              <input id="stKw" placeholder="搜索姓名 / 工号 / 岗位" oninput="renderStaff()">
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th class="ck"><input type="checkbox" title="全选"></th><th>工号</th><th>姓名</th><th>岗位</th><th>系统角色</th><th class="num">标准费率(元/h)</th><th>项目费率覆盖</th><th class="num">本月工时</th><th class="num">进行中任务</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="staffBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="note">两个维度不要混用：统计工时按「任务类型」归集（需求/原型/开发/测试/部署/Bug/实施/运维/其他 9 类），排班负载按「成员角色」查看。费率走人员主档默认值，项目成员表可覆盖；覆盖值优先。</div>
+      </section>
+
+      <!-- ========== 自助分析大屏 ========== -->
+      <section class="page" id="bi">
+        <div class="phead">
+          <div><h1>自助分析大屏</h1><div class="desc">拖拽字段组装数据集 → 生成透视图 → 添加到个人大屏</div></div>
+          <div class="right"><button class="btn sm">保存当前布局</button><button class="btn sm pri">＋ 新建图表</button></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:16px">
+          <div>
+            <div class="card">
+              <div class="card-h"><h3>数据模型层（事实表 + 维度表）</h3></div>
+              <div class="card-b">
+                <div class="split" style="margin-bottom:0">
+                  <div class="b"><div class="t">事实表</div><div class="v" style="font-size:13px;margin-top:8px">订单 / 采购 / 收付款 / 工时</div></div>
+                  <div class="b"><div class="t">维度表</div><div class="v" style="font-size:13px;margin-top:8px">客户 / 供应商 / 项目 / 人员 / 时间</div></div>
+                  <div class="b"><div class="t">指标层</div><div class="v" style="font-size:13px;margin-top:8px">读指标口径字典，唯一来源</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h3>字段池</h3><span class="more">点击字段分配到轴</span></div>
+              <div class="card-b">
+                <div class="field-pool" id="fieldPool"></div>
+                <div style="height:14px"></div>
+                <div class="axis"><div class="lb">行维度</div><div class="zone" id="axisRow"><span style="font-size:11px;color:#94a3b8">拖入或点击字段</span></div></div>
+                <div class="axis"><div class="lb">列维度</div><div class="zone" id="axisCol"><span style="font-size:11px;color:#94a3b8">拖入或点击字段</span></div></div>
+                <div class="axis"><div class="lb">数值</div><div class="zone" id="axisVal"><span style="font-size:11px;color:#94a3b8">金额 / 计数 / 工时</span></div></div>
+                <div class="filters" style="margin:16px 0 0"><label>图表类型</label><select id="chartType"><option>柱状图</option><option>折线图</option><option>饼图</option><option>透视表</option></select><button class="btn pri sm" onclick="genChart()">生成图表</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>个人大屏</h3><span class="more" id="chartCount">已添加 4 个图表</span></div>
+            <div class="card-b">
+              <div class="canvas">
+                <div class="ch">◆ 经营分析看板 <small>自定义图表 · 实时刷新</small></div>
+                <div class="chart-grid" id="chartGrid">
+                  <div class="chart"><div class="ct">各项目合同额（含税）</div><div class="cs">维度：项目 · 数值：订单金额</div><div id="chart1"></div></div>
+                  <div class="chart"><div class="ct">采购合同金额按履约阶段</div><div class="cs">维度：履约阶段 · 数值：合同金额</div><div id="chart2"></div></div>
+                  <div class="chart"><div class="ct">应收账龄分布</div><div class="cs">维度：账龄档 · 数值：未收金额</div><div id="chart3"></div></div>
+                  <div class="chart"><div class="ct">本月应收 / 应付对比</div><div class="cs">维度：资金方向 · 数值：金额</div><div id="chart4"></div></div>
+                </div>
+              </div>
+              <div class="note">自助分析依赖数据模型层（P2 前置），指标计算统一读指标口径字典，避免三个页面各写一套 SQL。生成的图表可保存到个人大屏，支持分组折叠与布局持久化。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== Excel 导入向导 ========== -->
+      <section class="page" id="import">
+        <div class="phead">
+          <div><h1>Excel 数据导入 · 任务</h1><div class="desc">本地填写 Excel → 上传 → 预校验 → 确认导入</div></div>
+          <div class="right"><button class="btn sm" onclick="go('tasks')">← 返回任务</button></div>
+        </div>
+        <div class="card"><div class="card-b">
+          <div class="steps" id="steps">
+            <div class="step on" data-s="1"><span class="num">1</span>下载模板<span class="ln"></span></div>
+            <div class="step" data-s="2"><span class="num">2</span>上传文件<span class="ln"></span></div>
+            <div class="step" data-s="3"><span class="num">3</span>预校验报告<span class="ln"></span></div>
+            <div class="step" data-s="4"><span class="num">4</span>确认导入</div>
+          </div>
+          <div class="wizard-body" id="wiz"></div>
+        </div></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- 增删改查统一弹窗 -->
+<div class="mask" id="crudMask" onclick="if(event.target===this)closeCrud()">
+  <div class="modal">
+    <div class="modal-h"><h3 id="crudTitle">—</h3><button class="x" onclick="closeCrud()">×</button></div>
+    <div class="modal-b" id="crudBody"></div>
+    <div class="modal-f" id="crudFoot"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- 数据 ---------- */
+function fv(id){const e=document.getElementById(id);return e?e.value:'';}
+function num(s){return Number(String(s==null?'':s).replace(/[^\d.]/g,''))||0;}
+function inDate(d,from,to){if(!from&&!to)return true;if(!d||d==='—')return false;return (!from||d>=from)&&(!to||d<=to);}
+const projects=[
+  {code:'P-2026-001',name:'威海能碳管理平台',client:'威海钢铁',pm:'张经理',status:'进行中',amt:'¥1,280,000',prog:65,cls:'b',sign:'2026-01-15'},
+  {code:'P-2026-002',name:'高炉煤气 CEMS 监测',client:'河钢集团',pm:'李经理',status:'进行中',amt:'¥860,000',prog:40,cls:'b',sign:'2026-03-08'},
+  {code:'P-2026-003',name:'碳金融分析系统',client:'某金融机构',pm:'王经理',status:'已停滞',amt:'¥2,150,000',prog:20,cls:'r',sign:'2026-05-20'},
+  {code:'P-2026-004',name:'CBAM 申报模块',client:'出口企业',pm:'赵经理',status:'已完成',amt:'¥540,000',prog:100,cls:'g',sign:'2026-07-10'}
+];
+const tasks=[
+  {id:1,col:'待规划',name:'编写数据字典 v2',proj:'威海能碳',type:'需求',prio:'P1',who:'李',prog:0,due:'2026-12-25'},
+  {id:2,col:'待规划',name:'现场环境勘察',proj:'CEMS监测',type:'实施',prio:'P2',who:'王',prog:0,due:'2026-12-30'},
+  {id:3,col:'未开始',name:'原型设计-驾驶舱页',proj:'威海能碳',type:'原型',prio:'P0',who:'张',prog:0,due:'2026-12-22'},
+  {id:4,col:'未开始',name:'采购台账接口',proj:'碳金融',type:'开发',prio:'P1',who:'陈',prog:0,due:'2027-01-10'},
+  {id:5,col:'进行中',name:'任务看板前端',proj:'威海能碳',type:'开发',prio:'P0',who:'刘',prog:60,due:'2026-12-26'},
+  {id:6,col:'进行中',name:'HJ212 协议接入',proj:'CEMS监测',type:'开发',prio:'P1',who:'赵',prog:35,due:'2026-12-28'},
+  {id:7,col:'进行中',name:'风险分级规则',proj:'碳金融',type:'需求',prio:'P1',who:'李',prog:70,due:'2027-01-05'},
+  {id:8,col:'已完成',name:'客户主档建表',proj:'威海能碳',type:'开发',prio:'P2',who:'陈',prog:100,due:'2026-12-12'},
+  {id:9,col:'已完成',name:'需求评审',proj:'CBAM模块',type:'需求',prio:'P1',who:'张',prog:100,due:'2026-12-15'},
+  {id:10,col:'已停滞',name:'第三方接口联调',proj:'碳金融',type:'运维',prio:'P0',who:'王',prog:20,due:'2026-12-20'}
+];
+const pur=[
+  ['GC-2026-011','河钢设备供应','已到货/验收','未付款','320,000','0','320,000','2026-11-20','—'],
+  ['GC-2026-009','威海自动化','合同签订中','未付款','180,000','0','180,000','2026-12-08','—'],
+  ['GC-2026-007','北京的软件','已签订未到货','部分付款','260,000','100,000','160,000','2026-11-05','2026-12-12'],
+  ['GC-2026-005','华北仪表','已到货/验收','部分付款','150,000','90,000','60,000','2026-10-18','2026-12-08'],
+  ['GC-2026-003','绿能科技','已到货/验收','已付款','95,000','95,000','0','2026-09-22','2026-11-30']
+];
+const risks=[
+  {n:'项目风险',c:'#2563eb',items:[['需求变更','高'],['代码质量','中'],['范围变更','中'],['进度延误','低'],['成本超支','中']]},
+  {n:'采购风险',c:'#d97706',items:[['交期延误','高'],['验收不合格','中'],['供应商信用','低']]},
+  {n:'销售风险',c:'#7c3aed',items:[['赢单率下降','中'],['客户信用','低']]},
+  {n:'回款风险',c:'#dc2626',items:[['应收逾期','高'],['账龄恶化','高']]}
+];
+const cols=['待规划','未开始','进行中','已完成','已停滞'];
+
+/* ---------- 渲染 ---------- */
+document.getElementById('projGrid').innerHTML=projects.map(p=>`
+  <div class="proj" onclick="openL2('${p.name}',${p.prog})">
+    <div class="t">${p.name}<span class="cid">${p.code}</span></div>
+    <div class="amt">${p.amt}</div>
+    <div class="row"><span>项目进度</span><span>${p.prog}%</span></div>
+    <div class="bar"><i style="width:${p.prog}%"></i></div>
+    <div class="row"><span class="pill ${p.cls}">${p.status}</span><span style="color:#2563eb">穿透 L2 →</span></div>
+  </div>`).join('');
+
+// 项目列表（含名下任务数）—— 同一份数据，多视图切换
+let projView='project';
+const collapsedGroups={};
+function shortName(pname){return pname.replace('管理平台','能碳').replace('高炉煤气 CEMS 监测','CEMS监测').replace('碳金融分析系统','碳金融').replace('CBAM 申报模块','CBAM模块');}
+function taskCount(p){return tasks.filter(t=>t.proj===shortName(p.name)).length;}
+function projRowInner(p){
+  const d=[p.code,p.name,p.client,p.pm,p.status,p.amt,p.prog];
+  return `<td class="ck"><input type="checkbox"></td><td>${p.code}</td><td><b>${p.name}</b></td><td>${p.client}</td><td>${p.pm}</td>
+    <td><span class="pill ${p.cls}">${p.status}</span></td><td class="num">${p.amt}</td>
+    <td class="num">${p.prog}%</td><td class="num"><span class="crumb-link" onclick="viewProjTasks('${p.name}')">${taskCount(p)} →</span></td>
+    ${opsHtml('project',d)}`;
+}
+function projRow(p){return `<tr>${projRowInner(p)}</tr>`;}
+function grpRow(key,list){
+  const open=!collapsedGroups[key];
+  return `<tr class="grp-row"><td colspan="10"><span class="fold ${open?'open':''}" onclick="toggleGrp('${key}')">▶</span>${key}<span class="cnt">${list.length} 个项目</span></td></tr>`
+    +list.map(p=>`<tr data-grp="${key}" style="${open?'':'display:none'}">${projRowInner(p)}</tr>`).join('');
+}
+function toggleGrp(key){
+  collapsedGroups[key]=!collapsedGroups[key];
+  renderProjList();
+}
+function filteredProjects(){
+  const kw=fv('projKw'),cust=fv('projCust'),pm=fv('projPm'),st=fv('projStatus'),amt=fv('projAmt'),from=fv('projFrom'),to=fv('projTo');
+  return projects.filter(p=>{
+    if(kw&&!(p.name+p.code+p.client).toLowerCase().includes(kw.toLowerCase()))return false;
+    if(cust&&cust!=='全部'&&p.client!==cust)return false;
+    if(pm&&pm!=='全部'&&p.pm!==pm)return false;
+    if(st&&st!=='全部'&&p.status!==st)return false;
+    const n=num(p.amt);
+    if(amt==='100万以上'&&n<=1000000)return false;
+    if(amt==='50-100万'&&(n<500000||n>1000000))return false;
+    if(amt==='50万以下'&&n>=500000)return false;
+    return inDate(p.sign,from,to);
+  });
+}
+function renderProjList(){
+  const list=filteredProjects();
+  const body=document.getElementById('projListBody');
+  const tbl=document.getElementById('projTblWrap');
+  const grid=document.getElementById('projCardGrid');
+  const title=document.getElementById('projListTitle');
+  if(!list.length){tbl.style.display='';grid.style.display='none';body.innerHTML='<tr><td colspan="9" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';title.textContent='项目视图 · 无匹配数据';return;}
+  if(projView==='all'){
+    tbl.style.display='none';grid.style.display='grid';
+    title.textContent='项目视图 · 所有项目（卡片墙）';
+    grid.innerHTML=list.map(p=>`<div class="proj" onclick="openL2('${p.name}',${p.prog})">
+      <div class="t">${p.name}<span class="cid">${p.code}</span></div>
+      <div class="row" style="margin-top:8px"><span>${p.client} · ${p.pm}</span><span class="pill ${p.cls}">${p.status}</span></div>
+      <div class="amt" style="font-size:16px">${p.amt}</div>
+      <div class="row"><span>进度 ${p.prog}%</span><span>${taskCount(p)} 个任务</span></div>
+      <div class="bar"><i style="width:${p.prog}%"></i></div></div>`).join('');
+    return;
+  }
+  tbl.style.display='';grid.style.display='none';
+  if(projView==='project'){
+    title.textContent='项目视图 · 按项目查看';
+    body.innerHTML=list.map(projRow).join('');
+  }else if(projView==='owner'){
+    title.textContent='项目视图 · 按负责人查看';
+    const g={};list.forEach(p=>{(g[p.pm]=g[p.pm]||[]).push(p);});
+    body.innerHTML=Object.keys(g).map(k=>grpRow(k,g[k])).join('');
+  }else if(projView==='status'){
+    title.textContent='项目视图 · 按状态查看';
+    const g={};list.forEach(p=>{(g[p.status]=g[p.status]||[]).push(p);});
+    body.innerHTML=Object.keys(g).map(k=>grpRow(k,g[k])).join('');
+  }
+}
+document.querySelectorAll('#projViews span[data-v]').forEach(s=>s.addEventListener('click',()=>{
+  document.querySelectorAll('#projViews span[data-v]').forEach(x=>x.classList.remove('on'));
+  s.classList.add('on');projView=s.dataset.v;renderProjList();
+}));
+renderProjList();
+
+// 初始化项目筛选下拉
+document.getElementById('projFilter').innerHTML='<option value="">全部项目</option>'+[...new Set(tasks.map(t=>t.proj))].map(p=>`<option value="${p}">${p}</option>`).join('');
+
+function renderBoard(){
+  const pf=fv('projFilter'),tf=fv('taskTypeFilter'),wf=fv('taskWhoFilter'),pr=fv('taskPrioFilter'),df=fv('taskDueFrom'),dt=fv('taskDueTo'),kw=fv('taskKw');
+  const shown=tasks.filter(t=>{
+    if(pf&&t.proj!==pf)return false;
+    if(tf&&tf!=='全部'&&t.type!==tf)return false;
+    if(wf&&wf!=='全部'&&t.who!==wf)return false;
+    if(pr&&pr!=='全部'&&t.prio!==pr)return false;
+    if(!inDate(t.due,df,dt))return false;
+    if(kw&&!t.name.toLowerCase().includes(kw.toLowerCase()))return false;
+    return true;
+  });
+  document.getElementById('board').innerHTML=cols.map(c=>{
+    const list=shown.filter(t=>t.col===c);
+    return `<div class="col" ondragover="allowDrop(event)" ondrop="dropTask(event,'${c}')">
+      <div class="col-h">${c}<span class="n">${list.length}</span></div>
+      ${list.map(t=>`<div class="tcard" draggable="true" data-id="${t.id}" ondragstart="dragStart(event,${t.id})" ondragend="dragEnd(event)">
+        <div class="card-ops" onclick="event.stopPropagation()">
+          <button class="op-btn" onclick="openCrud('view','task',${JSON.stringify(t).replace(/"/g,'&quot;')})">查看</button>
+          <button class="op-btn" onclick="openCrud('edit','task',${JSON.stringify(t).replace(/"/g,'&quot;')})">编辑</button>
+          <button class="op-btn danger" onclick="delCrud('task',${JSON.stringify(t).replace(/"/g,'&quot;')})">删除</button>
+        </div>
+        <div class="tt">${t.name}</div>
+        <div class="meta"><span class="who">${t.who}</span><span class="tag-mini">${t.type}</span>
+        <span class="tag-mini">${t.proj}</span><span class="tag-mini" style="color:${t.prio==='P0'?'#dc2626':'#64748b'}">${t.prio}</span>
+        ${t.prog>0&&t.prog<100?`<span style="margin-left:auto;font-size:10px;color:#2563eb">${t.prog}%</span>`:''}</div></div>`).join('')}
+    </div>`;
+  }).join('');
+}
+renderBoard();
+
+/* ---------- 拖拽改状态 ---------- */
+let dragId=null;
+function dragStart(e,id){dragId=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(id));e.currentTarget.style.opacity='.45';}
+function dragEnd(e){e.currentTarget.style.opacity='';document.querySelectorAll('.col').forEach(c=>c.style.background='');}
+function allowDrop(e){e.preventDefault();e.currentTarget.style.background='#eff6ff';}
+function dropTask(e,targetCol){
+  e.preventDefault();
+  document.querySelectorAll('.col').forEach(c=>c.style.background='');
+  const id=dragId||Number(e.dataTransfer.getData('text/plain'));
+  const t=tasks.find(x=>x.id===id); dragId=null;
+  if(!t) return;
+  const from=t.col;
+  if(from===targetCol) return;
+  t.col=targetCol;                                   // 状态自动变更
+  if(targetCol==='已完成') t.prog=100;                 // 拖到完成：进度置满
+  else if(from==='已完成'&&t.prog===100) t.prog=90;      // 从完成退回：进度回退
+  const wasBackward=cols.indexOf(targetCol)<cols.indexOf(from);
+  renderBoard(); renderProjList();
+  toast(`「${t.name}」：${from} → ${targetCol}${wasBackward?'（状态回退）':''}，已自动留痕`);
+}
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),3200);
+}
+function viewProjTasks(pname){
+  const short=pname.replace('管理平台','能碳').replace('高炉煤气 CEMS 监测','CEMS监测').replace('碳金融分析系统','碳金融').replace('CBAM 申报模块','CBAM模块');
+  go('tasks');
+  document.getElementById('projFilter').value=short;
+  renderBoard();
+  toast('已筛选项目「'+pname+'」名下的任务');
+}
+
+const payByContract={'GC-2026-007':'100,000','GC-2026-005':'90,000','GC-2026-003':'95,000'};
+function purRowHtml(r,withOps){return `<tr>${withOps?'<td class="ck"><input type="checkbox"></td>':''}<td>${r[0]}</td><td>${r[1]}</td><td><span class="pill b">${r[2]}</span></td><td><span class="pill ${r[3]==='已付款'?'g':r[3]==='未付款'?'r':'a'}">${r[3]}</span></td><td class="num">${r[4]}</td><td>${r[7]}</td><td class="num">${payByContract[r[0]]||'—'}</td><td class="num">${r[5]}</td><td class="num" style="color:#dc2626">${r[6]}</td>${withOps?opsHtml('purchase',r):''}</tr>`;}
+document.getElementById('purBody').innerHTML=pur.map(r=>purRowHtml(r,false)).join('');
+function renderPur(){
+  const kw=fv('purKw'),stage=fv('purStage'),pay=fv('purPay'),sup=fv('purSup'),amt=fv('purAmt'),from=fv('purFrom'),to=fv('purTo');
+  const rows=pur.filter(r=>{
+    if(kw&&!r.join(' ').toLowerCase().includes(kw.toLowerCase()))return false;
+    if(stage&&stage!=='全部'&&r[2]!==stage)return false;
+    if(pay&&pay!=='全部'&&r[3]!==pay)return false;
+    if(sup&&sup!=='全部'&&r[1]!==sup)return false;
+    const n=num(r[4]);
+    if(amt==='10万以下'&&n>=100000)return false;
+    if(amt==='10-30万'&&(n<100000||n>300000))return false;
+    if(amt==='30万以上'&&n<=300000)return false;
+    return inDate(r[7],from,to);
+  });
+  document.getElementById('purBody2').innerHTML=rows.length?rows.map(r=>purRowHtml(r,true)).join(''):'<tr><td colspan="11" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderPur();
+
+function renderRisk(){
+  const cat=fv('riskCat'),lv=fv('riskLevel'),kw=fv('riskKw');
+  const groups=risks.filter(g=>!cat||cat==='全部'||g.n===cat).map(g=>({...g,items:g.items.filter(i=>(!lv||lv==='全部'||i[1]===lv)&&(!kw||i[0].includes(kw)))})).filter(g=>g.items.length);
+  document.getElementById('riskTree').innerHTML=groups.length?groups.map(g=>`<div class="risk-grp"><div class="h" style="background:${g.c}">${g.n}</div><ul>${g.items.map(i=>{
+    const d=JSON.stringify({0:i[0],1:i[1],cat:g.n}).replace(/"/g,'&quot;');
+    return `<li><span style="flex:1">${i[0]}</span><span class="pill ${i[1]==='高'?'r':i[1]==='中'?'a':'g'}">${i[1]}</span>
+      <span class="ops" style="flex-shrink:0">
+        <button class="op-btn" onclick="openCrud('view','risk',${d})">看</button>
+        <button class="op-btn" onclick="openCrud('edit','risk',${d})">改</button>
+        <button class="op-btn danger" onclick="delCrud('risk',${d})">关</button>
+      </span></li>`;
+  }).join('')}</ul></div>`).join(''):'<div style="color:#94a3b8;padding:20px">无匹配数据</div>';
+}
+renderRisk();
+
+/* ---------- 销售 / 收款 / 付款 / 成本 / 人员 数据与渲染 ---------- */
+const sales=[
+  ['SO-2026-012','威海钢铁','2026-12-18','1,280,000','147,257','1,132,743','已签订','威海能碳管理平台','35%'],
+  ['SO-2026-011','河钢集团','2026-12-15','860,000','98,938','761,062','部分回款','高炉煤气 CEMS 监测','51%'],
+  ['SO-2026-009','某金融机构','2026-12-10','2,150,000','247,345','1,902,655','已签订','碳金融分析系统','0%'],
+  ['SO-2026-007','出口企业','2026-11-28','540,000','62,124','477,876','已回款','CBAM 申报模块','100%']
+];
+function renderSales(){
+  const kw=fv('salesKw'),cust=fv('salesCust'),proj=fv('salesProj'),st=fv('salesStatus'),amt=fv('salesAmt'),from=fv('salesFrom'),to=fv('salesTo');
+  const rows=sales.filter(r=>{
+    if(kw&&!r.join(' ').toLowerCase().includes(kw.toLowerCase()))return false;
+    if(cust&&cust!=='全部'&&r[1]!==cust)return false;
+    if(proj&&proj!=='全部'&&r[7]!==proj)return false;
+    if(st&&st!=='全部'&&r[6]!==st)return false;
+    const n=num(r[3]);
+    if(amt==='50万以下'&&n>=500000)return false;
+    if(amt==='50-100万'&&(n<500000||n>1000000))return false;
+    if(amt==='100万以上'&&n<=1000000)return false;
+    return inDate(r[2],from,to);
+  });
+  document.getElementById('salesBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="ck"><input type="checkbox"></td><td><span class="crumb-link" onclick="go('receipt')">${r[0]}</span></td><td>${r[1]}</td><td>${r[2]}</td><td class="num"><b>${r[3]}</b></td><td class="num">${r[4]}</td><td class="num">${r[5]}</td><td><span class="pill ${r[6]==='已回款'?'g':r[6]==='部分回款'?'a':'b'}">${r[6]}</span></td><td>${r[7]}</td><td class="num">${r[8]}</td>${opsHtml('sales',r)}</tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderSales();
+
+const receipts=[
+  ['AR-2026-018','河钢集团','SO-2026-011','860,000','440,000','420,000','92天','高','逾期','2026-09-18'],
+  ['AR-2026-015','威海钢铁','SO-2026-012','1,280,000','448,000','832,000','45天','中','部分收款','2026-11-04'],
+  ['AR-2026-013','某金融机构','SO-2026-009','2,150,000','2,150,000','0','—','低','已结清','2026-11-25'],
+  ['AR-2026-009','出口企业','SO-2026-007','540,000','540,000','0','—','低','已结清','2026-11-28']
+];
+function renderReceipt(){
+  const kw=fv('recKw'),age=fv('recAge'),st=fv('recStatus'),cust=fv('recCust'),risk=fv('recRisk'),from=fv('recFrom'),to=fv('recTo');
+  const rows=receipts.filter(r=>{
+    if(kw&&!r.join(' ').toLowerCase().includes(kw.toLowerCase()))return false;
+    if(cust&&cust!=='全部'&&r[1]!==cust)return false;
+    if(st&&st!=='全部'&&r[8]!==st)return false;
+    if(risk&&risk!=='全部'&&r[7]!==risk)return false;
+    const n=num(r[6]);
+    if(age==='≤30天'&&n>30)return false;
+    if(age==='31-90天'&&(n<31||n>90))return false;
+    if(age==='>90天'&&n<=90)return false;
+    return inDate(r[9],from,to);
+  });
+  document.getElementById('receiptBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="ck"><input type="checkbox"></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num" style="color:${r[5]==='0'?'#16a34a':'#dc2626'}">${r[5]}</td><td><span class="aging ${r[6]==='92天'?'r':r[6]==='45天'?'a':'g'}">${r[6]}</span></td><td><span class="pill ${r[7]==='高'?'r':r[7]==='中'?'a':'g'}">${r[7]}</span></td><td>${r[8]}</td>${opsHtml('receipt',r)}</tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderReceipt();
+
+const payments=[
+  ['AP-2026-021','河钢设备供应','GC-2026-011','320,000','2026-12-18','320,000','0','320,000','未付款'],
+  ['AP-2026-019','威海自动化','GC-2026-009','180,000','—','0','0','180,000','未付款'],
+  ['AP-2026-017','北京的软件','GC-2026-007','260,000','2026-12-12','100,000','100,000','160,000','部分付款'],
+  ['AP-2026-014','华北仪表','GC-2026-005','150,000','2026-12-08','90,000','90,000','60,000','部分付款'],
+  ['AP-2026-011','绿能科技','GC-2026-003','95,000','2026-11-30','95,000','95,000','0','已付款']
+];
+function renderPayment(){
+  const kw=fv('payKw'),st=fv('payStatus'),sup=fv('paySup'),con=fv('payContract'),un=fv('payUnpaid'),from=fv('payFrom'),to=fv('payTo');
+  const rows=payments.filter(r=>{
+    if(kw&&!r.join(' ').toLowerCase().includes(kw.toLowerCase()))return false;
+    if(st&&st!=='全部'&&r[8]!==st)return false;
+    if(sup&&sup!=='全部'&&r[1]!==sup)return false;
+    if(con&&con!=='全部'&&r[2]!==con)return false;
+    const n=num(r[7]);
+    if(un==='10万以上'&&n<100000)return false;
+    if(un==='10万以下'&&n>=100000)return false;
+    return inDate(r[4],from,to);
+  });
+  document.getElementById('paymentBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="ck"><input type="checkbox"></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td><td class="num">${r[5]}</td><td class="num">${r[6]}</td><td class="num" style="color:${r[7]==='0'?'#16a34a':'#dc2626'}">${r[7]}</td><td><span class="pill ${r[8]==='已付款'?'g':r[8]==='部分付款'?'a':'r'}">${r[8]}</span></td>${opsHtml('payment',r)}</tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderPayment();
+
+const costs=[
+  ['威海能碳管理平台','1,132,743','288,000','240,000','160,000','688,000','444,743','39.3%'],
+  ['高炉煤气 CEMS 监测','761,062','182,000','196,000','52,000','430,000','331,062','43.5%'],
+  ['碳金融分析系统','1,902,655','420,000','540,000','180,000','1,140,000','762,655','40.1%'],
+  ['CBAM 申报模块','477,876','104,000','72,000','26,000','202,000','275,876','57.7%']
+];
+function renderCost(){
+  const proj=fv('costProj'),margin=fv('costMargin'),rev=fv('costRev'),kw=fv('costKw');
+  const rows=costs.filter(r=>{
+    if(kw&&!r[0].toLowerCase().includes(kw.toLowerCase()))return false;
+    if(proj&&proj!=='全部'&&r[0]!==proj)return false;
+    const m=num(r[7]);
+    if(margin==='40%以上'&&m<40)return false;
+    if(margin==='40%以下'&&m>=40)return false;
+    const n=num(r[1]);
+    if(rev==='100万以上'&&n<=1000000)return false;
+    if(rev==='50-100万'&&(n<500000||n>1000000))return false;
+    if(rev==='50万以下'&&n>=500000)return false;
+    return true;
+  });
+  document.getElementById('costBody').innerHTML=rows.length?rows.map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td><td class="num" style="color:#16a34a">${r[6]}</td><td class="num">${r[7]}</td>${opsHtml('cost',r)}</tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderCost();
+
+const staff=[
+  ['E-0012','张伟','项目经理','PM','180','—','168','1','在职','2021-03-15'],
+  ['E-0018','李娜','需求工程师','MEMBER','150','160（碳金融）','152','2','在职','2022-07-01'],
+  ['E-0023','陈强','开发工程师','MEMBER','140','—','176','3','在职','2023-02-20'],
+  ['E-0031','刘洋','前端工程师','MEMBER','135','—','184','1','在职','2023-09-10'],
+  ['E-0037','王磊','实施工程师','EMPLOYEE','120','130（威海）','160','2','在职','2024-05-06']
+];
+function renderStaff(){
+  const kw=fv('stKw'),role=fv('stRole'),pos=fv('stPos'),st=fv('stStatus'),from=fv('stFrom'),to=fv('stTo');
+  const rows=staff.filter(r=>{
+    if(kw&&!r.join(' ').toLowerCase().includes(kw.toLowerCase()))return false;
+    if(role&&role!=='全部'&&r[3]!==role)return false;
+    if(pos&&pos!=='全部'&&r[2]!==pos)return false;
+    if(st&&st!=='全部'&&r[8]!==st)return false;
+    return inDate(r[9],from,to);
+  });
+  document.getElementById('staffBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="ck"><input type="checkbox"></td><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td><span class="tag-mini">${r[3]}</span></td><td class="num">${r[4]}</td><td>${r[5]==='—'?'<span style="color:#94a3b8">—</span>':'<span style="color:#7c3aed">'+r[5]+'</span>'}</td><td class="num">${r[6]}</td><td class="num">${r[7]}</td><td><span class="pill g">${r[8]}</span></td>${opsHtml('staff',r)}</tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:#94a3b8">无匹配数据</td></tr>';
+}
+renderStaff();
+
+/* ---------- 自助分析大屏 ---------- */
+function hbars(rows,color){return rows.map(r=>`<div class="hbar"><span class="nm">${r[0]}</span><span class="tr"><i style="width:${r[2]}%;background:${color}"></i></span><span class="vl">${r[1]}</span></div>`).join('');}
+/* 驾驶舱分析图 */
+const trend=[['7月',320,280],['8月',410,300],['9月',380,350],['10月',520,400],['11月',460,430],['12月',483,380]];
+document.getElementById('trendChart').innerHTML=trend.map(m=>`<div class="m"><div class="bars"><i style="height:${Math.round(m[1]/520*100)}%;background:#2563eb"></i><i style="height:${Math.round(m[2]/520*100)}%;background:#16a34a"></i></div><div class="lb">${m[0]}</div></div>`).join('');
+document.getElementById('distProj').innerHTML=hbars([['进行中','2 个',50],['已停滞','1 个',25],['已完成','1 个',25]],'#2563eb');
+document.getElementById('distPur').innerHTML=hbars([['已到货验收','2 份',33],['已签订未到货','1 份',17],['合同签订中','1 份',17],['询价/招标','1 份',17]],'#d97706');
+document.getElementById('distAge').innerHTML=hbars([['≤30天','¥0',0],['31-90天','¥832K',66],['>90天','¥420K',34]],'#dc2626');
+/* 项目与任务主题：三类分析图（数据源与任务模块同源，动态计算，避免两处口径打架） */
+const TYPE_COLOR={'需求':'#2563eb','原型':'#7c3aed','开发':'#0d9488','测试':'#0891b2','部署':'#65a30d','Bug':'#dc2626','实施':'#d97706','运维':'#db2777','其他':'#64748b'};
+const WHO_NAME={'李':'李娜','王':'王磊','张':'张伟','陈':'陈强','刘':'刘洋','赵':'赵敏'};
+const wname=w=>WHO_NAME[w]||w;
+/* ① 任务负责人分布：按执行人 × 任务类型 纵向堆叠柱 */
+(function(){
+  const byWho={};
+  tasks.forEach(t=>{const w=wname(t.who);byWho[w]=byWho[w]||{};byWho[w][t.type]=(byWho[w][t.type]||0)+1;});
+  const names=Object.keys(byWho);
+  const max=Math.max(...names.map(w=>Object.values(byWho[w]).reduce((a,b)=>a+b,0)),1);
+  document.getElementById('taskOwnerChart').innerHTML=names.map(w=>{
+    const m=byWho[w],total=Object.values(m).reduce((a,b)=>a+b,0);
+    const segs=Object.keys(m).map(t=>`<i class="seg" style="height:${(m[t]/max*84).toFixed(1)}px;background:${TYPE_COLOR[t]||'#64748b'}" title="${t} · ${m[t]}条"></i>`).join('');
+    return `<div class="vcol"><div class="n">${total}</div><div class="vb">${segs}</div><div class="nm">${w}</div></div>`;
+  }).join('');
+  const used=[...new Set(tasks.map(t=>t.type))];
+  document.getElementById('taskOwnerLegend').innerHTML=used.map(t=>`<span><i style="background:${TYPE_COLOR[t]||'#64748b'}"></i>${t}</span>`).join('');
+})();
+/* ② 项目执行人看板：按项目 × 执行人 横向堆叠条 */
+(function(){
+  const projs=[...new Set(tasks.map(t=>t.proj))];
+  const execs=[...new Set(tasks.map(t=>wname(t.who)))];
+  const palette=['#2563eb','#16a34a','#d97706','#7c3aed','#0d9488','#dc2626','#db2777','#0891b2'];
+  const ec={};execs.forEach((e,i)=>ec[e]=palette[i%palette.length]);
+  const max=Math.max(...projs.map(p=>tasks.filter(t=>t.proj===p).length),1);
+  document.getElementById('projExecutorChart').innerHTML=projs.map(p=>{
+    const list=tasks.filter(t=>t.proj===p);
+    const segs=list.map(t=>`<i style="width:${(1/max*100).toFixed(1)}%;background:${ec[wname(t.who)]}" title="${wname(t.who)} · ${t.name}"></i>`).join('');
+    return `<div class="row"><span class="nm" title="${p}">${p}</span><span class="bar">${segs}</span><span style="width:14px;text-align:right;color:#64748b">${list.length}</span></div>`;
+  }).join('');
+  document.getElementById('projExecutorLegend').innerHTML=execs.map(e=>`<span><i style="background:${ec[e]}"></i>${e}</span>`).join('');
+})();
+/* ③ 任务优先级 × 状态 热力图：色深表示任务数 */
+(function(){
+  const statuses=['待规划','未开始','进行中','已完成','已停滞'],prios=['P0','P1','P2','P3'];
+  const cnt={};prios.forEach(p=>{cnt[p]={};statuses.forEach(s=>cnt[p][s]=0);});
+  tasks.forEach(t=>{if(cnt[t.prio]&&cnt[t.prio][t.col]!==undefined)cnt[t.prio][t.col]++;});
+  const max=Math.max(...prios.flatMap(p=>statuses.map(s=>cnt[p][s])),1);
+  const cell=(n,p,s)=>{
+    if(!n)return `<td><div class="cell zero" title="${p} · ${s}：0条">·</div></td>`;
+    const k=n/max,r=Math.round(219-182*k),g=Math.round(234-135*k),b=Math.round(254-19*k);
+    return `<td><div class="cell" style="background:rgb(${r},${g},${b});color:${k>0.55?'#fff':'#1e3a8a'}" title="${p} · ${s}：${n}条（点击下钻）" onclick="drillCell('${p}','${s}')">${n}</div></td>`;
+  };
+  let html='<thead><tr><th style="width:82px">优先级＼状态</th>'+statuses.map(s=>`<th>${s}</th>`).join('')+'</tr></thead><tbody>';
+  prios.forEach(p=>{html+=`<tr><td class="rh" style="cursor:pointer;color:var(--primary)" onclick="drillCell('${p}','')">${p} ↗</td>`+statuses.map(s=>cell(cnt[p][s],p,s)).join('')+'</tr>';});
+  document.getElementById('taskHeatmap').innerHTML=html+'</tbody>';
+})();
+document.getElementById('chart1').innerHTML=hbars([['威海能碳','¥1.28M',60],['碳金融','¥2.15M',100],['CEMS监测','¥0.86M',40],['CBAM模块','¥0.54M',25]],'#2563eb');
+document.getElementById('chart2').innerHTML=hbars([['已到货验收','¥245K',11],['已签订未到货','¥260K',12],['合同签订中','¥180K',8],['询价','¥320K',15]],'#d97706');
+document.getElementById('chart3').innerHTML=hbars([['≤30天','¥0',0],['31-90天','¥832K',66],['>90天','¥420K',34]],'#dc2626');
+document.getElementById('chart4').innerHTML=hbars([['本月应收','¥1.12M',100],['本月应付','¥0.76M',68]],'#7c3aed');
+const fields=['客户','供应商','项目','履约阶段','账龄档','订单金额','合同金额','未收金额','工时','任务类型'];
+document.getElementById('fieldPool').innerHTML=fields.map(f=>`<span class="chip" onclick="pickField(this,'${f}')">${f}</span>`).join('');
+['axisRow','axisCol','axisVal'].forEach(id=>{document.getElementById(id).innerHTML='<span class="ph" style="font-size:11px;color:#94a3b8">拖入或点击字段</span>';});
+function pickField(el,f){
+  const on=el.classList.toggle('on');
+  const row=document.getElementById('axisRow');
+  if(on){
+    if(row.querySelector('.ph'))row.innerHTML='';
+    row.insertAdjacentHTML('beforeend',`<span class="chip on" onclick="this.remove()">${f}</span>`);
+    toast('字段「'+f+'」已加入行维度');
+  }else{
+    const hit=[...row.querySelectorAll('.chip')].find(c=>c.textContent===f);
+    if(hit)hit.remove();
+    if(!row.querySelector('.chip'))row.innerHTML='<span class="ph" style="font-size:11px;color:#94a3b8">拖入或点击字段</span>';
+  }
+}
+function genChart(){
+  const type=document.getElementById('chartType').value;
+  const grid=document.getElementById('chartGrid');
+  const n=grid.children.length+1;
+  const row=document.getElementById('axisRow').textContent.trim();
+  const div=document.createElement('div');div.className='chart';
+  div.innerHTML=`<div class="ct">${type} · 新建图表 ${n}</div><div class="cs">行维度：${row||'未选择'} · 指标读指标口径字典</div>${hbars([['样例 A','¥120,000',60],['样例 B','¥80,000',40]],'#7c3aed')}`;
+  grid.appendChild(div);
+  document.getElementById('chartCount').textContent='已添加 '+n+' 个图表';
+  toast('已生成图表并添加到个人大屏');
+}
+
+/* ---------- 增删改查统一引擎 ---------- */
+/* 字段：l=标签 k=下标/键 t=类型(text/num/select/date/readonly) o=选项 ro=只读 */
+const CRUD={
+  project:{name:'项目',fund:false,fields:[
+    {l:'项目编号',k:0,t:'readonly'},{l:'项目名称',k:1,t:'text'},
+    {l:'客户',k:2,t:'text'},{l:'项目经理',k:3,t:'text'},
+    {l:'状态',k:4,t:'select',o:['进行中','已停滞','已完成','已取消']},
+    {l:'合同额(含税)',k:5,t:'num'},{l:'进度(派生)',k:6,t:'readonly',tip:'按名下任务完成数量汇总，不可手填'}]},
+  task:{name:'任务',fund:false,fields:[
+    {l:'任务名称',k:'name',t:'text'},{l:'所属项目',k:'proj',t:'text'},
+    {l:'任务类型',k:'type',t:'select',o:['需求','原型','开发','测试','部署','Bug','实施','运维','其他']},
+    {l:'状态',k:'col',t:'select',o:cols},
+    {l:'优先级',k:'prio',t:'select',o:['P0','P1','P2','P3']},
+    {l:'执行人',k:'who',t:'text'},{l:'进度%',k:'prog',t:'num'},
+    {l:'预估工时',k:'est',t:'num',tip:'不参与进度汇总，仅用于成本/工时/负载'}]},
+  purchase:{name:'采购合同',fund:false,fields:[
+    {l:'合同编号',k:0,t:'readonly'},{l:'供应商',k:1,t:'text'},
+    {l:'履约阶段',k:2,t:'select',o:['询价','招标','合同签订中','合同已签订','已签订未到货','已到货/验收']},
+    {l:'付款状态',k:3,t:'select',o:['未付款','部分付款','已付款']},
+    {l:'合同金额',k:4,t:'num'},{l:'签订日期',k:7,t:'date'},
+    {l:'累计已付(派生)',k:5,t:'readonly',tip:'Σ付款流水'},{l:'累计未付(派生)',k:6,t:'readonly',tip:'合同金额−累计已付'}]},
+  sales:{name:'销售订单',fund:false,fields:[
+    {l:'订单编号',k:0,t:'readonly'},{l:'客户',k:1,t:'text'},
+    {l:'签订日期',k:2,t:'date'},{l:'含税金额',k:3,t:'num'},
+    {l:'税额(自动算)',k:4,t:'readonly',tip:'前端按「含税金额+税率」算出，不手填'},
+    {l:'不含税金额(自动算)',k:5,t:'readonly',tip:'含税=不含税+税额，DB 校验'},
+    {l:'状态',k:6,t:'select',o:['已签订','部分回款','已回款','已取消']},
+    {l:'关联项目',k:7,t:'text'}]},
+  receipt:{name:'应收单',fund:true,fields:[
+    {l:'应收单号',k:0,t:'readonly'},{l:'客户',k:1,t:'text'},
+    {l:'关联订单',k:2,t:'text'},{l:'应收金额',k:3,t:'num'},
+    {l:'已收金额',k:4,t:'num'},{l:'未收金额(派生)',k:5,t:'readonly',tip:'应收−已收，不可手填'},
+    {l:'账龄',k:6,t:'readonly'},{l:'风险',k:7,t:'select',o:['高','中','低']},
+    {l:'状态',k:8,t:'select',o:['逾期','部分收款','已结清']}]},
+  payment:{name:'应付单',fund:true,fields:[
+    {l:'应付单号',k:0,t:'readonly'},{l:'供应商',k:1,t:'text'},
+    {l:'关联合同',k:2,t:'text'},{l:'应付金额',k:3,t:'num'},
+    {l:'付款日期',k:4,t:'date'},{l:'本次付款',k:5,t:'num'},
+    {l:'累计已付(派生)',k:6,t:'readonly',tip:'Σ付款流水'},{l:'累计未付(派生)',k:7,t:'readonly'},
+    {l:'付款状态',k:8,t:'select',o:['未付款','部分付款','已付款']}]},
+  staff:{name:'员工',fund:false,fields:[
+    {l:'工号',k:0,t:'readonly'},{l:'姓名',k:1,t:'text'},{l:'岗位',k:2,t:'text'},
+    {l:'系统角色',k:3,t:'select',o:['PM','MEMBER','EMPLOYEE']},
+    {l:'标准费率(元/h)',k:4,t:'num'},{l:'项目费率覆盖',k:5,t:'text',tip:'留空取主档费率'},
+    {l:'本月工时(派生)',k:6,t:'readonly',tip:'来自工时登记，禁手改'},
+    {l:'状态',k:8,t:'select',o:['在职','离职']}]},
+  risk:{name:'风险项',fund:false,fields:[
+    {l:'风险项',k:0,t:'text'},{l:'等级',k:1,t:'select',o:['高','中','低']},
+    {l:'类别',k:'cat',t:'select',o:['项目风险','采购风险','销售风险','回款风险']},
+    {l:'概率(1-5)',k:'p',t:'num'},{l:'影响(1-5)',k:'i',t:'num'},
+    {l:'风险值(派生)',k:'score',t:'readonly',tip:'概率×影响，≥15 为高风险'},
+    {l:'责任人',k:'owner',t:'text'},{l:'处置状态',k:'st',t:'select',o:['待处置','处理中','已关闭']}]},
+  cost:{name:'项目成本',fund:false,noDel:true,fields:[
+    {l:'项目',k:0,t:'readonly'},{l:'收入(不含税)',k:1,t:'readonly'},
+    {l:'人工成本(派生)',k:2,t:'readonly',tip:'工时×生效费率'},
+    {l:'采购付款(派生)',k:3,t:'readonly',tip:'取付款流水'},
+    {l:'其他费用',k:4,t:'num',tip:'可录入/编辑'},
+    {l:'实际成本(派生)',k:5,t:'readonly'},{l:'毛利(派生)',k:6,t:'readonly'},
+    {l:'毛利率(派生)',k:7,t:'readonly'}]}
+};
+function getv(d,k){return d==null?'':d[k];}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+/* 行操作按钮：资金类删除显示"作废"；成本类为派生视图，不提供删除 */
+function opsHtml(entity,data){
+  const c=CRUD[entity],delTxt=c.fund?'作废':'删除',delCls=c.fund?'warn':'danger';
+  const dj=JSON.stringify(data).replace(/"/g,'&quot;');
+  const delBtn=c.noDel
+    ?`<button class="op-btn" onclick="openCrud('view','${entity}',${dj})">构成</button>`
+    :`<button class="op-btn ${delCls}" onclick="delCrud('${entity}',${dj})">${delTxt}</button>`;
+  const editTxt=c.noDel?'编辑费用':'编辑';
+  return `<td class="ops">
+    <button class="op-btn" onclick="openCrud('view','${entity}',${dj})">查看</button>
+    <button class="op-btn" onclick="openCrud('edit','${entity}',${dj})">${editTxt}</button>
+    ${delBtn}
+  </td>`;
+}
+let crudCtx=null;
+function openCrud(mode,entity,data){
+  const c=CRUD[entity];crudCtx={mode,entity,data};
+  const title=(mode==='view'?'查看':mode==='edit'?'编辑':'新增')+c.name;
+  document.getElementById('crudTitle').textContent=title;
+  const add=mode==='add';
+  document.getElementById('crudBody').innerHTML=`<div class="fgrid">${c.fields.map(f=>{
+    const ro=f.t==='readonly'||mode==='view';
+    const val=add?'':esc(getv(data,f.k));
+    let ctrl;
+    if(f.t==='select'){
+      ctrl=`<select ${ro?'disabled':''}>${f.o.map(o=>`<option ${o===getv(data,f.k)?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    }else{
+      ctrl=`<input type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" value="${val}" ${ro?'readonly':''} placeholder="${add?'':''}">`;
+    }
+    return `<div class="fi ${f.t==='readonly'?'full':''}"><label>${f.l}</label>${ctrl}${f.tip?`<div class="hint">${f.tip}</div>`:''}</div>`;
+  }).join('')}</div><div class="ro-tip">${c.fund?'资金类单据：不允许物理删除，作废走红冲流程并留痕。':''}派生字段（灰显）由系统计算，不参与录入。</div>`;
+  document.getElementById('crudFoot').innerHTML=mode==='view'
+    ?`<button class="btn sm" onclick="closeCrud()">关闭</button>`
+    :`<button class="btn sm" onclick="closeCrud()">取消</button><button class="btn sm pri" onclick="saveCrud()">保存</button>`;
+  document.getElementById('crudMask').classList.add('on');
+}
+function closeCrud(){document.getElementById('crudMask').classList.remove('on');crudCtx=null;}
+function saveCrud(){
+  const c=CRUD[crudCtx.entity];
+  toast(`【${crudCtx.mode==='add'?'新增':'保存'}】${c.name} 成功（演示：真实环境将写入数据库并记操作日志）`);
+  closeCrud();
+}
+function delCrud(entity,data){
+  const c=CRUD[entity],key=getv(data,0)||getv(data,'name')||'该记录';
+  document.getElementById('crudTitle').textContent=(c.fund?'作废':'删除')+c.name;
+  document.getElementById('crudBody').innerHTML=`<div class="confirm-txt">确定要${c.fund?'作废':'删除'} <b>${esc(key)}</b> 吗？<br>${c.fund?'资金流水不作物理删除，将生成红冲记录并留痕。':'删除后不可恢复；若已被下游单据引用，系统将阻止删除。'}</div>`;
+  document.getElementById('crudFoot').innerHTML=`<button class="btn sm" onclick="closeCrud()">取消</button><button class="btn sm ${c.fund?'':'danger'}" style="${c.fund?'':'background:#dc2626;color:#fff;border-color:#dc2626'}" onclick="confirmDel()">确认${c.fund?'作废':'删除'}</button>`;
+  document.getElementById('crudMask').classList.add('on');
+}
+function confirmDel(){
+  const c=CRUD[crudCtx.entity];
+  toast(`已${c.fund?'作废':'删除'}：${c.name}（演示）`);
+  closeCrud();
+}
+function batchDel(entity){
+  const c=CRUD[entity];
+  toast(`【批量${c.fund?'作废':'删除'}】请勾选行后提交；${c.fund?'资金类整批校验，任一失败整批回滚':'已选行将在二次确认后处理'}（演示）`);
+}
+function crudAdd(entity){openCrud('add',entity,{});}
+
+/* ---------- 交互 ---------- */
+const titles={dash:'驾驶舱',cost:'成本管理',bi:'自助分析大屏',sales:'销售管理',projects:'项目管理',l2:'项目详情 L2',l3:'业务明细 L3',tasks:'任务管理',purchase:'采购台账',receipt:'收款管理',payment:'付款管理',risk:'风险管理',staff:'人员管理',import:'Excel 数据导入'};
+/* drillTarget：驾驶舱元素穿透目标。onApply 在切页后执行，用于写入筛选条件并刷新表格 */
+const DRILL={
+  order_total :{p:'sales',label:'订单合计金额',apply:()=>{}},
+  order_new   :{p:'sales',label:'本月新增订单',apply:()=>{}},
+  ar_month    :{p:'receipt',label:'本月应收',apply:()=>{}},
+  ar_overdue  :{p:'receipt',label:'逾期应收',apply:()=>{setSel('recAge','>90天');setSel('recStatus','逾期');renderReceipt();}},
+  ap_month    :{p:'payment',label:'本月应付',apply:()=>{}},
+  gross       :{p:'cost',label:'毛利合计',apply:()=>{}},
+  pur_transit :{p:'purchase',label:'采购在途',apply:()=>{setSel('purStage','合同签订中');renderPur();}},
+  pur_stage   :{p:'purchase',label:'采购履约阶段',apply:()=>{setSel('purStage','已到货/验收');renderPur();}},
+  pur_pay     :{p:'purchase',label:'采购付款状态',apply:()=>{setSel('purPay','未付款');renderPur();}},
+  trend       :{p:'sales',label:'签约与回款趋势',apply:()=>{}},
+  age         :{p:'receipt',label:'应收账龄结构',apply:()=>{setSel('recAge','31-90天');renderReceipt();}},
+  proj_total  :{p:'projects',label:'项目总数',apply:()=>{}},
+  proj_status :{p:'projects',label:'项目状态分布',apply:()=>{setSel('projStatus','进行中');renderProjList();}},
+  task_total  :{p:'tasks',label:'任务总数',apply:()=>{}},
+  task_doing  :{p:'tasks',label:'进行中任务',apply:()=>{}},
+  task_stall  :{p:'tasks',label:'停滞/逾期任务',apply:()=>{}},
+  task_owner  :{p:'tasks',label:'任务负责人分布',apply:()=>{setSel('taskWhoFilter','张');renderBoard();}},
+  proj_exec   :{p:'tasks',label:'项目执行人看板',apply:()=>{}},
+  heatmap     :{p:'tasks',label:'优先级状态热力图',apply:()=>{setSel('taskPrioFilter','P1');renderBoard();}},
+  risk        :{p:'risk',label:'风险预警',apply:()=>{}},
+  health      :{p:'risk',label:'经营健康度',apply:()=>{}}
+};
+function setSel(id,val){const e=document.getElementById(id);if(e){e.value=val;}}
+function clearDrillFilters(){
+  ['recAge','recStatus','purStage','purPay','projStatus','taskWhoFilter','taskPrioFilter'].forEach(id=>{
+    const e=document.getElementById(id);if(e&&e.options.length)e.value=e.options[0].value;
+  });
+  ['renderReceipt','renderPur','renderProjList','renderBoard'].forEach(fn=>{if(typeof window[fn]==='function')window[fn]();});
+}
+function go(p,opt){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('on'));
+  document.getElementById(p).classList.add('on');
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  if(opt&&opt.from==='dash'){
+    document.getElementById('crumb').innerHTML=`<span class="crumb-link" onclick="go('dash')">驾驶舱</span><span class="sep">›</span><b>${titles[p]}</b>${opt.label?`<span class="sep">·</span><span style="font-size:12px;color:#64748b">来自「${opt.label}」</span>`:''}`;
+    ensureBackBtn(p);
+  }else{
+    document.getElementById('crumb').innerHTML=`<b>${titles[p]}</b>`;
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+/* 从驾驶舱穿透进来时，在目标页头部注入"返回驾驶舱"按钮（幂等，不重复添加） */
+function ensureBackBtn(p){
+  const sec=document.getElementById(p);if(!sec||p==='l2'||p==='l3')return;
+  const head=sec.querySelector('.phead');if(!head)return;
+  let right=head.querySelector('.right');
+  if(!right){right=document.createElement('div');right.className='right';head.appendChild(right);}
+  if(!right.querySelector('.back-dash')){
+    const b=document.createElement('button');b.className='btn sm back-dash';
+    b.setAttribute('onclick','go("dash")');b.textContent='← 返回驾驶舱';
+    right.insertBefore(b,right.firstChild);
+  }
+}
+/* 驾驶舱统一穿透入口 */
+function drill(key){
+  const t=DRILL[key];if(!t)return;
+  clearDrillFilters();
+  go(t.p,{from:'dash',label:t.label});
+  if(typeof t.apply==='function')t.apply();
+  toast(`已从驾驶舱穿透至「${titles[t.p]}」· ${t.label}${t.apply&&t.apply.toString().includes('setSel')?'（已带入筛选条件）':''}`);
+}
+/* 热力图格子下钻：带入具体优先级，状态在看板中按列定位 */
+function drillCell(prio,status){
+  clearDrillFilters();
+  go('tasks',{from:'dash',label:`热力图 ${prio}${status?' · '+status:''}`});
+  setSel('taskPrioFilter',prio);renderBoard();
+  toast(`已下钻至任务看板 · 优先级=${prio}${status?'，状态列='+status:''}（状态在看板按列查看）`);
+  event.stopPropagation();
+}
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>go(a.dataset.p)));
+function openL2(name,prog){
+  document.getElementById('l2title').textContent='项目详情 · '+name;
+  document.getElementById('l2prog').innerHTML=prog+'<small>%</small>';
+  go('l2');
+}
+document.querySelectorAll('#taskViews span').forEach(s=>s.addEventListener('click',()=>{
+  document.querySelectorAll('#taskViews span').forEach(x=>x.classList.remove('on'));s.classList.add('on');
+}));
+
+/* 导入向导 */
+const wizSteps=[
+  `<div style="text-align:center;padding:20px">
+     <div style="font-size:15px;font-weight:600;margin-bottom:8px">第 1 步：下载并填写 Excel 模板</div>
+     <div style="color:#64748b;font-size:13px;margin-bottom:20px">模板含枚举下拉、必填标色、派生列灰显只读、字段说明页</div>
+     <button class="btn pri" onclick="nextStep(2)">下载「任务模板.xlsx」</button>
+     <div class="note">模板 16 列：所属项目*、任务名称*、任务类型*(9类)、状态*(6状态)、优先级、执行人、开始/截止时间、进度%、预估工时、父任务编号、产出物链接、描述；<b>任务编号/实际工时/实际完成时间灰显禁止填写</b>（系统生成）。</div>
+   </div>`,
+  `<div style="padding:10px">
+     <div style="font-size:15px;font-weight:600;margin-bottom:14px">第 2 步：上传填写好的文件</div>
+     <div class="drop" onclick="nextStep(3)"><div class="big">⇪</div><div>点击或拖拽 Excel 文件到此处上传</div><div class="hint">支持 .xlsx · 单次最多 5000 行</div></div>
+     <div class="note">上传后系统只做预校验，<b>不会立即写入数据库</b>。确认无误后再进入第 4 步提交。</div>
+   </div>`,
+  `<div style="padding:10px">
+     <div style="font-size:15px;font-weight:600;margin-bottom:6px">第 3 步：预校验报告</div>
+     <div style="color:#64748b;font-size:13px;margin-bottom:14px">共 100 行：<span style="color:#16a34a">97 行通过</span>，<span style="color:#dc2626">3 行有问题</span>（问题行不入库，可下载回执修改后重传）</div>
+     <div class="tbl-wrap"><table><thead><tr><th>行号</th><th>任务名称</th><th>问题</th></tr></thead><tbody>
+       <tr><td>8</td><td>接口联调</td><td style="color:#dc2626">任务类型「联调」非法，应为 9 类之一</td></tr>
+       <tr><td>23</td><td>性能优化</td><td style="color:#dc2626">所属项目「碳平台」查不到，请填项目编号</td></tr>
+       <tr><td>57</td><td>编写文档</td><td style="color:#dc2626">开始时间晚于截止时间</td></tr>
+     </tbody></table></div>
+     <div style="margin-top:14px;display:flex;gap:8px"><button class="btn sm" onclick="downloadErr()">下载错误回执</button><button class="btn sm pri" onclick="nextStep(4)">确认导入 97 行</button></div>
+   </div>`,
+  `<div style="text-align:center;padding:40px 20px">
+     <div style="width:54px;height:54px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;font-size:26px;margin:0 auto 14px">✓</div>
+     <div style="font-size:16px;font-weight:600">导入完成</div>
+     <div style="color:#64748b;font-size:13px;margin:8px 0 20px">成功写入 97 行 · 批次号 BATCH-20261219-003 · 重复提交不会重复入库</div>
+     <button class="btn pri" onclick="go('tasks')">查看任务看板</button>
+   </div>`
+];
+let curStep=1;
+function renderWiz(){
+  document.getElementById('wiz').innerHTML=wizSteps[curStep-1];
+  document.querySelectorAll('#steps .step').forEach(s=>{
+    const n=+s.dataset.s;s.classList.toggle('on',n===curStep);s.classList.toggle('done',n<curStep);
+  });
+}
+function nextStep(n){curStep=n;renderWiz()}
+function downloadErr(){}
+document.querySelectorAll('#steps .step').forEach(s=>s.addEventListener('click',()=>{curStep=+s.dataset.s;renderWiz()}));
+renderWiz();
+</script>
+</body>
+</html>

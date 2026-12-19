@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ems-backend
+  datasource:
+    # 密码从环境变量读取，禁止硬编码入库/配置文件
+    url: ${EMS_DB_URL:jdbc:mysql://localhost:3306/ems?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${EMS_DB_USER:root}
+    password: ${EMS_DB_PWD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${EMS_REDIS_HOST:localhost}
+      port: ${EMS_REDIS_PORT:6379}
+      timeout: 3s
+
+server:
+  port: 8080
+
+mybatis-plus:
+  configuration:
+    # 下划线转驼峰：created_at -> createdAt
+    map-underscore-to-camel-case: true
+    # 生产禁用 StdOutImpl：会把全量 SQL 及参数（金额、姓名）打到 stdout。
+    # 需要临时排查时用环境变量开启：EMS_SQL_LOG=org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: ${EMS_SQL_LOG:org.apache.ibatis.logging.nologging.NoLoggingImpl}
+  global-config:
+    db-config:
+      # 逻辑删除：0 未删除，1 已删除（与 DDL 一致）
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      id-type: auto
+  mapper-locations: classpath*:/mapper/**/*.xml

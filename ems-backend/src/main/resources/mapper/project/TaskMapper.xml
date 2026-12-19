@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.ems.module.project.mapper.TaskMapper">
+
+    <!-- A8 防循环引用：递归向上找祖先，若候选父任务的祖先链中出现 taskId，则成环。
+         加 lvl 深度上限 100，避免历史脏环数据触发 MySQL cte_max_recursion_depth 报错(1000)。 -->
+    <select id="countAncestorHit" resultType="int">
+        WITH RECURSIVE ancestors AS (
+            SELECT id, parent_id, 1 AS lvl FROM pm_task WHERE id = #{candidateParentId} AND deleted = 0
+            UNION ALL
+            SELECT t.id, t.parent_id, a.lvl + 1
+            FROM pm_task t
+            INNER JOIN ancestors a ON t.id = a.parent_id
+            WHERE t.deleted = 0 AND a.lvl &lt; 100
+        )
+        SELECT COUNT(*) FROM ancestors WHERE id = #{taskId}
+    </select>
+
+    <!-- A6 直接子任务进度汇总 -->
+    <select id="countChildrenProgress" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN status = 'DONE' AND progress = 100 THEN 1 ELSE 0 END) AS done
+        FROM pm_task
+        WHERE parent_id = #{parentId} AND deleted = 0
+    </select>
+
+    <!-- A6 项目进度：顶层任务汇总 -->
+    <select id="countTopLevelProgress" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN status = 'DONE' AND progress = 100 THEN 1 ELSE 0 END) AS done
+        FROM pm_task
+        WHERE project_id = #{projectId} AND parent_id IS NULL AND deleted = 0
+    </select>
+
+</mapper>
