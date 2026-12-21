@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PMS · 信息化项目管理系统</title>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">PMS</div>
+      <div>
+        <h1>信息化项目管理系统</h1>
+        <p class="sub">前端工程入口 · Vite + 原生 ES Module · 后端 SpringBoot 3</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>交互原型</h2>
+      <p>14 页高保真可交互演示，覆盖 11 个业务模块，数据为内存演示数据。</p>
+      <a class="btn primary" href="/系统原型_可交互演示.html">打开交互原型 →</a>
+    </section>
+
+    <section class="card">
+      <h2>后端连通性</h2>
+      <p>检测 <code>/api/v1/projects</code> 是否可达（需先启动 ems-backend，且闭合 C1 鉴权）。</p>
+      <button class="btn" id="check">检测后端</button>
+      <span id="result" class="result">未检测</span>
+      <pre id="detail" class="detail" hidden></pre>
+    </section>
+
+    <section class="card">
+      <h2>工程说明</h2>
+      <table>
+        <tr><th>目录</th><th>用途</th></tr>
+        <tr><td><code>src/api/</code></td><td>后端接口封装（项目 / 任务 / Excel IO），统一 R 结构与错误处理</td></tr>
+        <tr><td><code>public/</code></td><td>原型静态副本，由 scripts/sync-prototype.mjs 自动同步</td></tr>
+        <tr><td><code>ems-backend/</code></td><td>SpringBoot 3 后端工程（工作区同级目录）</td></tr>
+      </table>
+    </section>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

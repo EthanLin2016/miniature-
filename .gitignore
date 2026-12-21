@@ -6,8 +6,10 @@ target/
 .idea/
 *.iml
 
-# 本机环境配置（含本地 Maven 仓库绝对路径）
+# 本机环境配置（含本地 Maven 仓库绝对路径 / 本机开发口令）
 .mvn-settings.xml
+LOCAL_START.bat
+LOCAL_STOP.bat
 
 # WorkBuddy 工作区数据（非工程文件，不入库）
 .workbuddy/

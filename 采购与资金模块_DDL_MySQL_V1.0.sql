@@ -84,7 +84,8 @@ CREATE TABLE sls_order (
   KEY idx_order_status (status),
   KEY idx_order_invoice_date (invoice_date),
   CONSTRAINT chk_order_amount CHECK (amount > 0),
-  CONSTRAINT chk_order_tax_split CHECK (amount = amount_excluding_tax + tax_amount) COMMENT '含税=不含税+税额，三者须一致',
+  -- 含税=不含税+税额，三者须一致
+  CONSTRAINT chk_order_tax_split CHECK (amount = amount_excluding_tax + tax_amount),
   CONSTRAINT chk_order_status CHECK (status IN ('DRAFT','SIGNED','INVOICED','PARTIAL_RECEIVED','CLOSED','CANCELLED')),
   CONSTRAINT fk_order_customer FOREIGN KEY (customer_id) REFERENCES sls_customer (id),
   CONSTRAINT fk_order_project FOREIGN KEY (project_id) REFERENCES pm_project (id)
